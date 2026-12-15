@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 using Microsoft.Win32;
 using Ellipse = System.Windows.Shapes.Ellipse;
 using Polygon = System.Windows.Shapes.Polygon;
@@ -125,50 +126,153 @@ public partial class LandingView : Grid
         return hero;
     }
 
+    /// <summary>主界面卡通形象：会漂浮、眨眼、闪光的「云朵星灵」（纯 WPF 矢量图形 + 动画）。</summary>
     private static FrameworkElement BuildMascot()
     {
-        var canvas = new Canvas { Width = 220, Height = 220 };
-        Brush stroke = Ui.HexBrush("#58B8D8", Ui.BrPrimaryStrong);
-        Brush earFill = Ui.HexBrush("#D3F1FB", Ui.BrPrimarySoft);
-        Brush inner = Ui.HexBrush("#A9E2F4", Ui.BrPrimarySoft);
-        var glow = new Ellipse { Width = 200, Height = 200, Fill = Ui.HexBrush("#D4F2FB", Ui.BrPrimarySoft), Opacity = 0.6 };
-        Canvas.SetLeft(glow, 10); Canvas.SetTop(glow, 10);
-        canvas.Children.Add(glow);
+        var root = new Canvas { Width = 260, Height = 260, Background = Brushes.Transparent, ToolTip = "云朵星灵 · 你的建站小伙伴" };
 
-        Polygon Tri(Brush fill, double strokeW, params double[] xy)
-        {
-            var pts = new PointCollection();
-            for (int i = 0; i + 1 < xy.Length; i += 2) pts.Add(new Point(xy[i], xy[i + 1]));
-            return new Polygon { Points = pts, Fill = fill, Stroke = strokeW > 0 ? stroke : null, StrokeThickness = strokeW, StrokeLineJoin = PenLineJoin.Round };
-        }
-        canvas.Children.Add(Tri(earFill, 5, 62, 92, 50, 38, 98, 62));
-        canvas.Children.Add(Tri(earFill, 5, 158, 92, 170, 38, 122, 62));
-        canvas.Children.Add(Tri(inner, 0, 64, 80, 57, 48, 85, 64));
-        canvas.Children.Add(Tri(inner, 0, 156, 80, 163, 48, 135, 64));
+        // 光晕（呼吸缩放）
+        var haloBrush = new RadialGradientBrush { GradientOrigin = new Point(0.5, 0.5), Center = new Point(0.5, 0.5), RadiusX = 0.5, RadiusY = 0.5 };
+        haloBrush.GradientStops.Add(new GradientStop(Color.FromArgb(0x8C, 0x9F, 0xE3, 0xF8), 0));
+        haloBrush.GradientStops.Add(new GradientStop(Color.FromArgb(0x00, 0x9F, 0xE3, 0xF8), 1));
+        var halo = new Ellipse { Width = 240, Height = 240, Fill = haloBrush, Opacity = 0.9 };
+        Canvas.SetLeft(halo, 10); Canvas.SetTop(halo, 6);
+        var haloScale = new ScaleTransform(1, 1);
+        halo.RenderTransform = haloScale;
+        halo.RenderTransformOrigin = new Point(0.5, 0.5);
+        root.Children.Add(halo);
+        PulseScale(haloScale, 0.93, 1.07, 2.6);
 
-        var face = new Ellipse { Width = 132, Height = 116, Fill = Ui.HexBrush("#F4FCFF", Brushes.White), Stroke = stroke, StrokeThickness = 5 };
-        Canvas.SetLeft(face, 44); Canvas.SetTop(face, 64);
-        canvas.Children.Add(face);
-        canvas.Children.Add(new ShapePath { Data = Geometry.Parse("M78,116 Q89,103 100,116"), Stroke = Ui.HexBrush("#3F6280", Ui.BrText), StrokeThickness = 6, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round });
-        var eye = new Ellipse { Width = 20, Height = 24, Fill = Ui.HexBrush("#35597A", Ui.BrText) };
-        Canvas.SetLeft(eye, 130); Canvas.SetTop(eye, 103);
-        canvas.Children.Add(eye);
-        var hl1 = new Ellipse { Width = 7, Height = 7, Fill = Brushes.White };
-        Canvas.SetLeft(hl1, 137); Canvas.SetTop(hl1, 107);
-        canvas.Children.Add(hl1);
-        var hl2 = new Ellipse { Width = 3.5, Height = 3.5, Fill = Brushes.White, Opacity = 0.85 };
-        Canvas.SetLeft(hl2, 132); Canvas.SetTop(hl2, 118);
-        canvas.Children.Add(hl2);
-        foreach (var x in new[] { 62.0, 140.0 })
+        // 漂浮容器（上下缓动）
+        var body = new Canvas { Width = 220, Height = 210 };
+        Canvas.SetLeft(body, 20); Canvas.SetTop(body, 30);
+        var floatT = new TranslateTransform(0, 0);
+        body.RenderTransform = floatT;
+        root.Children.Add(body);
+        var floatAnim = new DoubleAnimationUsingKeyFrames { Duration = TimeSpan.FromSeconds(3.8), RepeatBehavior = RepeatBehavior.Forever };
+        floatAnim.KeyFrames.Add(new EasingDoubleKeyFrame(0, KeyTime.FromTimeSpan(TimeSpan.Zero)));
+        floatAnim.KeyFrames.Add(new EasingDoubleKeyFrame(-11, KeyTime.FromTimeSpan(TimeSpan.FromSeconds(1.9)), new SineEase { EasingMode = EasingMode.EaseInOut }));
+        floatAnim.KeyFrames.Add(new EasingDoubleKeyFrame(0, KeyTime.FromTimeSpan(TimeSpan.FromSeconds(3.8)), new SineEase { EasingMode = EasingMode.EaseInOut }));
+        floatT.BeginAnimation(TranslateTransform.YProperty, floatAnim);
+
+        // 云朵身体
+        var cloudGrad = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(0.4, 1) };
+        cloudGrad.GradientStops.Add(new GradientStop(Color.FromRgb(0xFF, 0xFF, 0xFF), 0));
+        cloudGrad.GradientStops.Add(new GradientStop(Color.FromRgb(0xCD, 0xF0, 0xFC), 1));
+        var cloud = new ShapePath
         {
-            var blush = new Ellipse { Width = 22, Height = 12, Fill = Ui.HexBrush("#FFBCD0", Brushes.Pink), Opacity = 0.8 };
-            Canvas.SetLeft(blush, x); Canvas.SetTop(blush, 130);
-            canvas.Children.Add(blush);
+            Data = Geometry.Parse("M52,168 C24,168 8,148 8,124 C8,102 24,84 46,82 C52,52 80,32 112,32 C142,32 168,50 176,78 C198,78 216,96 216,120 C216,146 196,166 170,168 Z"),
+            Fill = cloudGrad, Stroke = Ui.HexBrush("#54B6D9", Ui.BrPrimary), StrokeThickness = 5, StrokeLineJoin = PenLineJoin.Round,
+            Effect = Ui.Shadow(18, 4, 0.16),
+        };
+        body.Children.Add(cloud);
+
+        // 眼睛（带高光 + 随机延迟眨眼）
+        var eyeBrush = Ui.HexBrush("#2F5670", Ui.BrText);
+        foreach (var (ex, delay) in new[] { (80.0, 0.0), (130.0, 0.35) })
+        {
+            var eyeCanvas = new Canvas { Width = 16, Height = 20 };
+            Canvas.SetLeft(eyeCanvas, ex); Canvas.SetTop(eyeCanvas, 104);
+            eyeCanvas.Children.Add(new Ellipse { Width = 16, Height = 20, Fill = eyeBrush });
+            var hl = new Ellipse { Width = 6, Height = 6, Fill = Brushes.White };
+            Canvas.SetLeft(hl, 8); Canvas.SetTop(hl, 4);
+            eyeCanvas.Children.Add(hl);
+            var hl2 = new Ellipse { Width = 3, Height = 3, Fill = Brushes.White, Opacity = 0.85 };
+            Canvas.SetLeft(hl2, 4); Canvas.SetTop(hl2, 11);
+            eyeCanvas.Children.Add(hl2);
+            var sc = new ScaleTransform(1, 1);
+            eyeCanvas.RenderTransform = sc;
+            eyeCanvas.RenderTransformOrigin = new Point(0.5, 0.5);
+            body.Children.Add(eyeCanvas);
+            StartBlink(sc, delay);
         }
-        canvas.Children.Add(new ShapePath { Data = Geometry.Parse("M100,138 Q106,146 111,140 Q116,146 122,138"), Stroke = Ui.HexBrush("#2B93B8", Ui.BrPrimaryStrong), StrokeThickness = 5, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round });
-        canvas.Children.Add(new ShapePath { Data = Geometry.Parse("M186,72 L190,82 L200,86 L190,90 L186,100 L182,90 L172,86 L182,82 Z"), Fill = Ui.BrGrad });
-        canvas.Children.Add(new ShapePath { Data = Geometry.Parse("M36,140 L39,147 L46,150 L39,153 L36,160 L33,153 L26,150 L33,147 Z"), Fill = Ui.HexBrush("#8FA8FF", Ui.BrAccent), Opacity = 0.85 });
-        return new Viewbox { Width = 280, Height = 280, Child = canvas, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+
+        // 腮红（呼吸）
+        foreach (var bx in new[] { 54.0, 148.0 })
+        {
+            var blush = new Ellipse { Width = 24, Height = 12, Fill = Ui.HexBrush("#FFB7CE", Brushes.Pink), Opacity = 0.72 };
+            Canvas.SetLeft(blush, bx); Canvas.SetTop(blush, 130);
+            body.Children.Add(blush);
+            var pulse = new DoubleAnimation(0.55, 0.88, TimeSpan.FromSeconds(1.8))
+            {
+                AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut },
+            };
+            blush.BeginAnimation(UIElement.OpacityProperty, pulse);
+        }
+
+        // 微笑
+        body.Children.Add(new ShapePath
+        {
+            Data = Geometry.Parse("M98,128 Q110,140 122,128"), Stroke = Ui.HexBrush("#2B93B8", Ui.BrPrimaryStrong),
+            StrokeThickness = 4.5, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round,
+        });
+
+        // 头顶星星（摇摆）
+        var star = new ShapePath
+        {
+            Data = Geometry.Parse("M0,-15 L4.4,-4.4 L15,-4 L6.6,2.6 L9.6,13 L0,6.6 L-9.6,13 L-6.6,2.6 L-15,-4 L-4.4,-4.4 Z"),
+            Fill = Ui.BrGrad, Stroke = Brushes.White, StrokeThickness = 2, StrokeLineJoin = PenLineJoin.Round,
+        };
+        var starT = new RotateTransform(0);
+        star.RenderTransform = starT;
+        Canvas.SetLeft(star, 110); Canvas.SetTop(star, 16);
+        body.Children.Add(star);
+        RotateWobble(starT, -10, 12, 2.2);
+
+        // 周围闪烁的小星星
+        AddSparkle(body, 18, 62, 9, 0.0, Ui.HexBrush("#8FD7F2", Ui.BrPrimary));
+        AddSparkle(body, 186, 44, 11, 0.7, Ui.HexBrush("#FFD57A", Brushes.Gold));
+        AddSparkle(body, 196, 148, 7, 1.3, Ui.HexBrush("#A9B8FF", Ui.BrAccent));
+
+        return new Viewbox { Width = 286, Height = 286, Child = root, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+    }
+
+    private static void PulseScale(ScaleTransform st, double from, double to, double seconds)
+    {
+        var anim = new DoubleAnimation(from, to, TimeSpan.FromSeconds(seconds))
+        {
+            AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut },
+        };
+        st.BeginAnimation(ScaleTransform.ScaleXProperty, anim);
+        st.BeginAnimation(ScaleTransform.ScaleYProperty, anim.Clone());
+    }
+
+    private static void RotateWobble(RotateTransform rt, double from, double to, double seconds)
+    {
+        var anim = new DoubleAnimation(from, to, TimeSpan.FromSeconds(seconds))
+        {
+            AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut },
+        };
+        rt.BeginAnimation(RotateTransform.AngleProperty, anim);
+    }
+
+    private static void StartBlink(ScaleTransform st, double delay)
+    {
+        var blink = new DoubleAnimationUsingKeyFrames { Duration = TimeSpan.FromSeconds(4.6), RepeatBehavior = RepeatBehavior.Forever, BeginTime = TimeSpan.FromSeconds(delay) };
+        blink.KeyFrames.Add(new LinearDoubleKeyFrame(1, KeyTime.FromTimeSpan(TimeSpan.FromSeconds(0))));
+        blink.KeyFrames.Add(new LinearDoubleKeyFrame(1, KeyTime.FromTimeSpan(TimeSpan.FromSeconds(4.0))));
+        blink.KeyFrames.Add(new LinearDoubleKeyFrame(0.08, KeyTime.FromTimeSpan(TimeSpan.FromSeconds(4.12))));
+        blink.KeyFrames.Add(new LinearDoubleKeyFrame(1, KeyTime.FromTimeSpan(TimeSpan.FromSeconds(4.24))));
+        blink.KeyFrames.Add(new LinearDoubleKeyFrame(1, KeyTime.FromTimeSpan(TimeSpan.FromSeconds(4.6))));
+        st.BeginAnimation(ScaleTransform.ScaleYProperty, blink);
+    }
+
+    private static void AddSparkle(Canvas host, double left, double top, double size, double delay, Brush fill)
+    {
+        var s = size;
+        var spark = new ShapePath
+        {
+            Data = Geometry.Parse($"M0,{-s} L{s * 0.28},{-s * 0.28} L{s},0 L{s * 0.28},{s * 0.28} L0,{s} L{-s * 0.28},{s * 0.28} L{-s},0 L{-s * 0.28},{-s * 0.28} Z"),
+            Fill = fill, Opacity = 0.3,
+        };
+        Canvas.SetLeft(spark, left); Canvas.SetTop(spark, top);
+        host.Children.Add(spark);
+        var anim = new DoubleAnimation(0.25, 1.0, TimeSpan.FromMilliseconds(850))
+        {
+            AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, BeginTime = TimeSpan.FromSeconds(delay),
+            EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut },
+        };
+        spark.BeginAnimation(UIElement.OpacityProperty, anim);
     }
 
     public static FrameworkElement BuildTemplateThumb(JsonObject t)
@@ -253,11 +357,15 @@ public partial class LandingView : Grid
         useBtn.HorizontalAlignment = HorizontalAlignment.Stretch;
         useBtn.Margin = new Thickness(0, 4, 0, 0);
         stack.Children.Add(useBtn);
-        return new Border
+        var card = new Border
         {
             Background = Ui.BrPanel, BorderBrush = Ui.BrBorder, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(18),
             Padding = new Thickness(10), Margin = new Thickness(7), Child = stack, Effect = Ui.Shadow(16, 2, 0.09),
         };
+        card.MouseEnter += (s, e) => card.BorderBrush = Ui.BrPrimary;
+        card.MouseLeave += (s, e) => card.BorderBrush = Ui.BrBorder;
+        Ui.AddHoverLift(card, -4, 160);
+        return card;
     }
 
     private UIElement BuildRecents()

@@ -26,6 +26,7 @@ public partial class MainWindow
         var hwnd = new WindowInteropHelper(this).Handle;
         if (hwnd == IntPtr.Zero) return;
         HwndSource.FromHwnd(hwnd)?.AddHook(WndProc);
+        Win11.Apply(this, true);
     }
 
     private IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
@@ -45,23 +46,51 @@ public partial class MainWindow
         return IntPtr.Zero;
     }
 
-    public void ApplyPrefs(bool scaleChanged)
+    /// <summary>
+    /// 应用设置变更（深浅色 / 界面字号 / 代码字号）：重建主题画刷、样式与整个窗口界面（保留编辑器中未保存的修改）。
+    /// 注意：WPF 会在模板封存时冻结其中的画刷，因此主题切换不能原地改旧画刷颜色，必须整体重建。
+    /// </summary>
+    public void ApplyPrefs(bool rebuild = true)
     {
+        var ed = _root?.Children.OfType<EditorView>().FirstOrDefault();
+        (string Dir, System.Text.Json.Nodes.JsonObject Project, bool Dirty, string SavedAt, string PageId)? snap = null;
+        if (ed != null)
+        {
+            snap = ed.Snapshot();
+            ed.Deactivate();
+        }
+        // 先把旧内容（编辑器视图 / Toast）从旧根节点上取下，
+        // 否则重建根节点后 Toast 仍属于旧父级，会抛「元素已经是另一个元素的逻辑子元素」。
+        _root?.Children.Clear();
         Prefs.Apply();
         Background = Ui.BrBg;
         FontSize = 13.5 * Ui.FontScale;
-        if (!scaleChanged) return;
-        var ed = _root.Children.OfType<EditorView>().FirstOrDefault();
-        if (ed != null)
+        if (_toastText != null) _toastText.FontSize = 13 * Ui.FontScale;
+        if (!rebuild)
         {
-            var snap = ed.Snapshot();
-            ed.Deactivate();
-            _root.Children.Clear();
-            _root.Children.Add(new EditorView(this, snap.Dir, snap.Project, snap.Dirty, snap.SavedAt, snap.PageId));
-            _root.Children.Add(_toast);
+            Win11.Apply(this, true);
             return;
         }
-        if (_root.Children.OfType<LandingView>().Any()) ShowLanding();
+        if (Application.Current != null)
+        {
+            Application.Current.Resources.MergedDictionaries.Clear();
+            Application.Current.Resources.MergedDictionaries.Add(Ui.BuildStyles());
+        }
+        BuildShell();
+        Win11.Apply(this, true);
+        if (snap != null)
+        {
+            var s = snap.Value;
+            var view = new EditorView(this, s.Dir, s.Project, s.Dirty, s.SavedAt, s.PageId);
+            _root.Children.Clear();
+            _root.Children.Add(view);
+            _root.Children.Add(_toast);
+            Ui.FadeSlideIn(view, 0, 190);
+        }
+        else
+        {
+            ShowLanding();
+        }
     }
 
     private void OnWindowClosing(object sender, System.ComponentModel.CancelEventArgs e)
@@ -88,15 +117,19 @@ public partial class MainWindow
     public void ShowLanding()
     {
         _root.Children.Clear();
-        _root.Children.Add(new LandingView(this));
+        var view = new LandingView(this);
+        _root.Children.Add(view);
         _root.Children.Add(_toast);
+        Ui.FadeSlideIn(view, 10, 200);
     }
 
     public void OpenEditor(string dir, JsonNode project)
     {
         _root.Children.Clear();
-        _root.Children.Add(new EditorView(this, dir, project));
+        var view = new EditorView(this, dir, project);
+        _root.Children.Add(view);
         _root.Children.Add(_toast);
+        Ui.FadeSlideIn(view, 0, 180);
     }
 
     /// <summary>把项目记录到「最近打开」（Rust 核心持久化）。</summary>

@@ -26,6 +26,7 @@ public static class Program
         app.Resources.MergedDictionaries.Add(Ui.BuildStyles());
         app.DispatcherUnhandledException += (s, e) =>
         {
+            Diag.Log("dispatcher exception: " + e.Exception);
             MessageBox.Show(e.Exception.Message, "萌站工坊", MessageBoxButton.OK, MessageBoxImage.Error);
             e.Handled = true;
         };

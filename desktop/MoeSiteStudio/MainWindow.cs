@@ -10,7 +10,7 @@ namespace MoeSiteStudio;
 public partial class MainWindow : Window
 {
     private const string AppTitle = "萌站工坊 · 个人网站制造器";
-    private readonly Grid _root;
+    private Grid _root;
     private readonly Border _toast;
     private readonly TextBlock _toastText;
     private readonly DispatcherTimer _toastTimer;
@@ -45,14 +45,7 @@ public partial class MainWindow : Window
             UseAeroCaptionButtons = false,
         });
 
-        var shell = new Grid();
-        shell.RowDefinitions.Add(new RowDefinition { Height = new GridLength(36) });
-        shell.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
-        shell.Children.Add(BuildTitleBar());
-        _root = new Grid();
-        Grid.SetRow(_root, 1);
-        shell.Children.Add(_root);
-        Content = shell;
+        BuildShell();
 
         _toastText = new TextBlock
         {
@@ -81,5 +74,18 @@ public partial class MainWindow : Window
         ShowLanding();
         Closing += OnWindowClosing;
         SourceInitialized += (s, e) => HookMaximize();
+    }
+
+    /// <summary>重建窗口外壳（标题栏 + 内容区）：切换深浅色 / 字号时用新主题画刷重新构建。</summary>
+    private void BuildShell()
+    {
+        var shell = new Grid();
+        shell.RowDefinitions.Add(new RowDefinition { Height = new GridLength(38) });
+        shell.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+        shell.Children.Add(BuildTitleBar());
+        _root = new Grid();
+        Grid.SetRow(_root, 1);
+        shell.Children.Add(_root);
+        Content = shell;
     }
 }

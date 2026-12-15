@@ -3,6 +3,7 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 using System.Windows.Media.Effects;
 
 namespace MoeSiteStudio;
@@ -30,73 +31,129 @@ public static partial class Ui
     public static readonly Color ColWarn = Color.FromRgb(0x9A, 0x6B, 0x06);
     public static readonly Color ColOk = Color.FromRgb(0x17, 0xA4, 0x8C);
 
-    // 可修改的共享画刷：切换浅色 / 深色时直接改颜色，所有控件实时跟随刷新
-    public static readonly SolidColorBrush BrBg = new(ColBg);
-    public static readonly SolidColorBrush BrBg2 = new(ColBg2);
-    public static readonly SolidColorBrush BrPanel = new(ColPanel);
-    public static readonly SolidColorBrush BrPanelSoft = new(ColPanelSoft);
-    public static readonly SolidColorBrush BrBorder = new(ColBorder);
-    public static readonly SolidColorBrush BrBorderStrong = new(ColBorderStrong);
-    public static readonly SolidColorBrush BrText = new(ColText);
-    public static readonly SolidColorBrush BrMuted = new(ColMuted);
-    public static readonly SolidColorBrush BrFaint = new(ColFaint);
-    public static readonly SolidColorBrush BrPrimary = new(ColPrimary);
-    public static readonly SolidColorBrush BrPrimaryStrong = new(ColPrimaryStrong);
-    public static readonly SolidColorBrush BrPrimarySoft = new(Color.FromRgb(0xD8, 0xF3, 0xFA));
-    public static readonly SolidColorBrush BrAccent = new(ColAccent);
-    public static readonly SolidColorBrush BrDanger = new(ColDanger);
-    public static readonly SolidColorBrush BrDangerBg = new(ColDangerBg);
-    public static readonly SolidColorBrush BrSoftBg = new(ColSoftBg);
-    public static readonly SolidColorBrush BrHover = new(ColHover);
-    public static readonly SolidColorBrush BrWarnBg = new(ColWarnBg);
-    public static readonly SolidColorBrush BrWarn = new(ColWarn);
-    public static readonly SolidColorBrush BrOk = new(ColOk);
-    public static readonly SolidColorBrush BrSelection = new(Color.FromRgb(0x7F, 0xD0, 0xE8));
-    public static readonly LinearGradientBrush BrGrad = new() { StartPoint = new Point(0, 0), EndPoint = new Point(1, 1) };
+    // 主题画刷：每次切换主题都创建全新实例（并重建样式与界面），绝不原地修改旧画刷。
+    // 原因：模板 / 样式封存时 WPF 会把其中的画刷冻结（Freeze），之后原地改 Brush.Color 会抛
+    // “Cannot modify a frozen Freezable”，这正是此前切换深色模式报错的原因。
+    public static SolidColorBrush BrBg { get; private set; } = new(ColBg);
+    public static SolidColorBrush BrBg2 { get; private set; } = new(ColBg2);
+    public static SolidColorBrush BrPanel { get; private set; } = new(ColPanel);
+    public static SolidColorBrush BrPanelSoft { get; private set; } = new(ColPanelSoft);
+    public static SolidColorBrush BrBorder { get; private set; } = new(ColBorder);
+    public static SolidColorBrush BrBorderStrong { get; private set; } = new(ColBorderStrong);
+    public static SolidColorBrush BrText { get; private set; } = new(ColText);
+    public static SolidColorBrush BrMuted { get; private set; } = new(ColMuted);
+    public static SolidColorBrush BrFaint { get; private set; } = new(ColFaint);
+    public static SolidColorBrush BrPrimary { get; private set; } = new(ColPrimary);
+    public static SolidColorBrush BrPrimaryStrong { get; private set; } = new(ColPrimaryStrong);
+    public static SolidColorBrush BrPrimarySoft { get; private set; } = new(Color.FromRgb(0xD8, 0xF3, 0xFA));
+    public static SolidColorBrush BrAccent { get; private set; } = new(ColAccent);
+    public static SolidColorBrush BrDanger { get; private set; } = new(ColDanger);
+    public static SolidColorBrush BrDangerBg { get; private set; } = new(ColDangerBg);
+    public static SolidColorBrush BrSoftBg { get; private set; } = new(ColSoftBg);
+    public static SolidColorBrush BrHover { get; private set; } = new(ColHover);
+    public static SolidColorBrush BrWarnBg { get; private set; } = new(ColWarnBg);
+    public static SolidColorBrush BrWarn { get; private set; } = new(ColWarn);
+    public static SolidColorBrush BrOk { get; private set; } = new(ColOk);
+    public static SolidColorBrush BrSelection { get; private set; } = new(Color.FromRgb(0x7F, 0xD0, 0xE8));
+    public static LinearGradientBrush BrGrad { get; private set; } = NewGrad(0x35B7D8, 0x6B90F8);
 
     public static bool IsDark { get; private set; }
     public static double FontScale { get; private set; } = 1.0;
 
-    static Ui()
+    private static Color ColorOf(uint rgb) => Color.FromRgb((byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb);
+    private static SolidColorBrush NewBrush(uint rgb) => new(ColorOf(rgb));
+
+    private static LinearGradientBrush NewGrad(uint a, uint b)
     {
-        BrGrad.GradientStops.Add(new GradientStop(Color.FromRgb(0x35, 0xB7, 0xD8), 0));
-        BrGrad.GradientStops.Add(new GradientStop(Color.FromRgb(0x6B, 0x90, 0xF8), 1));
+        var g = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(1, 1) };
+        g.GradientStops.Add(new GradientStop(ColorOf(a), 0));
+        g.GradientStops.Add(new GradientStop(ColorOf(b), 1));
+        return g;
     }
 
-    private static void SetBrush(SolidColorBrush b, uint rgb) =>
-        b.Color = Color.FromRgb((byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb);
-
-    /// <summary>切换应用界面主题（浅色 / 深色）。</summary>
+    /// <summary>切换应用界面主题（浅色 / 深色）：重建全部画刷实例，配合界面与样式的整体重建。</summary>
     public static void ApplyTheme(bool dark)
     {
         IsDark = dark;
         if (dark)
         {
-            SetBrush(BrBg, 0x0E161D); SetBrush(BrBg2, 0x12202A); SetBrush(BrPanel, 0x16242E); SetBrush(BrPanelSoft, 0x1C2E3A);
-            SetBrush(BrBorder, 0x273D4B); SetBrush(BrBorderStrong, 0x37586B); SetBrush(BrText, 0xE4F1F8); SetBrush(BrMuted, 0x98B6C6);
-            SetBrush(BrFaint, 0x648494); SetBrush(BrPrimary, 0x4FC1E0); SetBrush(BrPrimaryStrong, 0x8ADCF2); SetBrush(BrPrimarySoft, 0x1E3F4E);
-            SetBrush(BrAccent, 0x8EA2FF); SetBrush(BrDanger, 0xFF7A97); SetBrush(BrDangerBg, 0x472430); SetBrush(BrSoftBg, 0x213A48);
-            SetBrush(BrHover, 0x223B49); SetBrush(BrWarnBg, 0x3A3220); SetBrush(BrWarn, 0xF5C86B); SetBrush(BrOk, 0x4CD6B8);
-            SetBrush(BrSelection, 0x3B6C82);
-            BrGrad.GradientStops[0].Color = Color.FromRgb(0x2A, 0x9F, 0xC4);
-            BrGrad.GradientStops[1].Color = Color.FromRgb(0x56, 0x75, 0xE8);
+            BrBg = NewBrush(0x0E161D); BrBg2 = NewBrush(0x12202A); BrPanel = NewBrush(0x16242E); BrPanelSoft = NewBrush(0x1C2E3A);
+            BrBorder = NewBrush(0x273D4B); BrBorderStrong = NewBrush(0x37586B); BrText = NewBrush(0xE4F1F8); BrMuted = NewBrush(0x98B6C6);
+            BrFaint = NewBrush(0x648494); BrPrimary = NewBrush(0x4FC1E0); BrPrimaryStrong = NewBrush(0x8ADCF2); BrPrimarySoft = NewBrush(0x1E3F4E);
+            BrAccent = NewBrush(0x8EA2FF); BrDanger = NewBrush(0xFF7A97); BrDangerBg = NewBrush(0x472430); BrSoftBg = NewBrush(0x213A48);
+            BrHover = NewBrush(0x223B49); BrWarnBg = NewBrush(0x3A3220); BrWarn = NewBrush(0xF5C86B); BrOk = NewBrush(0x4CD6B8);
+            BrSelection = NewBrush(0x3B6C82);
+            BrGrad = NewGrad(0x2A9FC4, 0x5675E8);
         }
         else
         {
-            SetBrush(BrBg, 0xF3FAFD); SetBrush(BrBg2, 0xE9F4FF); SetBrush(BrPanel, 0xFFFFFF); SetBrush(BrPanelSoft, 0xF5FBFE);
-            SetBrush(BrBorder, 0xDCEDF5); SetBrush(BrBorderStrong, 0xBFE0EC); SetBrush(BrText, 0x1F4252); SetBrush(BrMuted, 0x6992A3);
-            SetBrush(BrFaint, 0xA3C3CF); SetBrush(BrPrimary, 0x3DBBD9); SetBrush(BrPrimaryStrong, 0x1C98B8); SetBrush(BrPrimarySoft, 0xD8F3FA);
-            SetBrush(BrAccent, 0x6A8BFF); SetBrush(BrDanger, 0xE0506F); SetBrush(BrDangerBg, 0xFFE6EE); SetBrush(BrSoftBg, 0xEAF7FD);
-            SetBrush(BrHover, 0xE4F4FA); SetBrush(BrWarnBg, 0xFFF9EC); SetBrush(BrWarn, 0x9A6B06); SetBrush(BrOk, 0x17A48C);
-            SetBrush(BrSelection, 0x7FD0E8);
-            BrGrad.GradientStops[0].Color = Color.FromRgb(0x35, 0xB7, 0xD8);
-            BrGrad.GradientStops[1].Color = Color.FromRgb(0x6B, 0x90, 0xF8);
+            BrBg = NewBrush(0xF3FAFD); BrBg2 = NewBrush(0xE9F4FF); BrPanel = NewBrush(0xFFFFFF); BrPanelSoft = NewBrush(0xF5FBFE);
+            BrBorder = NewBrush(0xDCEDF5); BrBorderStrong = NewBrush(0xBFE0EC); BrText = NewBrush(0x1F4252); BrMuted = NewBrush(0x6992A3);
+            BrFaint = NewBrush(0xA3C3CF); BrPrimary = NewBrush(0x3DBBD9); BrPrimaryStrong = NewBrush(0x1C98B8); BrPrimarySoft = NewBrush(0xD8F3FA);
+            BrAccent = NewBrush(0x6A8BFF); BrDanger = NewBrush(0xE0506F); BrDangerBg = NewBrush(0xFFE6EE); BrSoftBg = NewBrush(0xEAF7FD);
+            BrHover = NewBrush(0xE4F4FA); BrWarnBg = NewBrush(0xFFF9EC); BrWarn = NewBrush(0x9A6B06); BrOk = NewBrush(0x17A48C);
+            BrSelection = NewBrush(0x7FD0E8);
+            BrGrad = NewGrad(0x35B7D8, 0x6B90F8);
         }
     }
 
     public static void SetFontScale(double scale)
     {
         FontScale = Math.Clamp(scale, 0.85, 1.3);
+    }
+
+    // ---------- 悬停 / 过渡动画 ----------
+
+    /// <summary>鼠标悬停时轻微放大（带回弹缓动），离开还原。</summary>
+    public static void AddHoverScale(FrameworkElement el, double to = 1.04, double ms = 140)
+    {
+        if (el == null) return;
+        var st = el.RenderTransform as ScaleTransform;
+        if (st == null)
+        {
+            st = new ScaleTransform(1, 1);
+            el.RenderTransform = st;
+            el.RenderTransformOrigin = new Point(0.5, 0.5);
+        }
+        el.MouseEnter += (s, e) => AnimateScale(st, to, ms);
+        el.MouseLeave += (s, e) => AnimateScale(st, 1.0, ms);
+    }
+
+    private static void AnimateScale(ScaleTransform st, double to, double ms)
+    {
+        var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
+        var dur = TimeSpan.FromMilliseconds(ms);
+        st.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(to, dur) { EasingFunction = ease });
+        st.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(to, dur) { EasingFunction = ease });
+    }
+
+    /// <summary>给元素添加轻微的上浮悬停动画（卡片 / 可点击块）。</summary>
+    public static void AddHoverLift(FrameworkElement el, double lift = -3, double ms = 150)
+    {
+        if (el == null) return;
+        var tt = el.RenderTransform as TranslateTransform;
+        if (tt == null)
+        {
+            tt = new TranslateTransform(0, 0);
+            el.RenderTransform = tt;
+        }
+        el.MouseEnter += (s, e) => AnimateY(tt, lift, ms);
+        el.MouseLeave += (s, e) => AnimateY(tt, 0, ms);
+    }
+
+    private static void AnimateY(TranslateTransform tt, double to, double ms) =>
+        tt.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(to, TimeSpan.FromMilliseconds(ms)) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
+
+    /// <summary>页面切换 / 首次出现时的淡入 + 轻微上滑动画。</summary>
+    public static void FadeSlideIn(UIElement el, double offsetY = 10, int ms = 190)
+    {
+        if (el == null) return;
+        var tt = new TranslateTransform(0, offsetY);
+        el.RenderTransform = tt;
+        var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
+        var dur = TimeSpan.FromMilliseconds(ms);
+        el.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(0, 1, dur) { EasingFunction = ease });
+        tt.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(offsetY, 0, dur) { EasingFunction = ease });
     }
 
     public static Brush HexBrush(string hex, Brush fallback)
@@ -181,6 +238,7 @@ public static partial class Ui
         tpl.Triggers.Add(disabled);
         b.Template = tpl;
         b.Click += (s, e) => onClick?.Invoke();
+        AddHoverScale(b, small ? 1.06 : 1.035, 150);
         return b;
     }
 

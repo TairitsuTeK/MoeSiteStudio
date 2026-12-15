@@ -35,7 +35,8 @@ public static class Dlg
     }
 
     public static Window MakeWindow(Window owner, string title, double width, double height)
-        => new Window
+    {
+        var w = new Window
         {
             Title = title,
             Owner = owner,
@@ -46,9 +47,12 @@ public static class Dlg
             ShowInTaskbar = false,
             Background = Ui.BrBg,
             FontFamily = owner?.FontFamily ?? new FontFamily("Microsoft YaHei UI, Segoe UI"),
-            FontSize = 13.5,
+            FontSize = 13.5 * Ui.FontScale,
             WindowStyle = WindowStyle.SingleBorderWindow,
         };
+        w.SourceInitialized += (s, e) => Win11.Apply(w, false);
+        return w;
+    }
 
     private static readonly string[] Palette =
     {

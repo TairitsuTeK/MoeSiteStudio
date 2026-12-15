@@ -122,6 +122,9 @@ public partial class EditorView
                 }
             };
         }
+        tab.MouseEnter += (s, e) => { if (!active) tab.Background = Ui.BrHover; };
+        tab.MouseLeave += (s, e) => { if (!active) tab.Background = Brushes.Transparent; };
+        Ui.AddHoverScale(tab, 1.04, 120);
         return tab;
     }
 }

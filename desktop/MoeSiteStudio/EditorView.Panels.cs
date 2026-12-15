@@ -283,6 +283,9 @@ public partial class EditorView
             _dragPayload = type;
             _dragTile = tile;
         };
+        tile.MouseEnter += (s, e) => tile.BorderBrush = Ui.BrPrimary;
+        tile.MouseLeave += (s, e) => tile.BorderBrush = Ui.BrBorder;
+        Ui.AddHoverScale(tile, 1.035, 130);
         return tile;
     }
 
@@ -478,6 +481,14 @@ public partial class EditorView
             _dragRow = row;
             SelectBlock(id, false);
             e.Handled = true;
+        };
+        row.MouseEnter += (s, e) =>
+        {
+            if ((row.Tag as string) != _blockId) { row.BorderBrush = Ui.BrPrimary; row.Background = Ui.BrHover; }
+        };
+        row.MouseLeave += (s, e) =>
+        {
+            if ((row.Tag as string) != _blockId) { row.BorderBrush = Ui.BrBorder; row.Background = Ui.BrPanelSoft; }
         };
         return row;
     }

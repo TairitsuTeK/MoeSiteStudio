@@ -10,7 +10,7 @@
 
 ## 🖥️ 当前主版本：.NET WPF 桌面版（`desktop/MoeSiteStudio`）
 
-- **界面**：纯 C# 代码构建的 WPF 原生控件（水色系配色，猫耳看板娘为 WPF 矢量图形），**不使用任何 HTML / XAML / 本地网页来渲染应用界面**，不需要 localhost 开发服务器。窗口采用**自绘无边框设计**：图标、标题、最小化 / 最大化 / 关闭按钮全部由软件自己绘制；输入框、下拉框、勾选框、标签页、列表、提示等控件使用统一的现代圆角样式。
+- **界面**：纯 C# 代码构建的 WPF 原生控件（水色系配色，首页看板娘为 WPF 矢量图形「云朵星灵」并带有漂浮 / 眨眼 / 星光动画），**不使用任何 HTML / XAML / 本地网页来渲染应用界面**，不需要 localhost 开发服务器。窗口采用**自绘无边框设计 + Windows 11 风格适配**：DWM 圆角窗口、深浅色 DWM 属性、原生最小化 / 最大化动画、Segoe Fluent Icons 窗口按钮、页面切换淡入动画；输入框、下拉框、勾选框、标签页、列表、滑动条、滚动条、提示等控件全部使用统一的现代圆角样式（不再混用 Win7 / Win10 原生控件）；所有按钮与卡片在鼠标悬停时都有缩放 / 上浮动画。
 - **组件库**：14 种组件——标题、段落、图片、按钮、卡片、分隔线、**列表、引用、代码块、视频、链接组、相册、间距**、自定义 HTML；组件既可点击添加，也可从组件库**拖拽到结构列表的任意位置**插入，列表内可拖拽排序。
 - **后端**：Rust `moesite-core` 编译为 `moesite_core.dll`（`cdylib`），通过单一 C ABI 入口 `moesite_call(method, payload)` 供 .NET `DllImport` 调用；文件读写、校验、模板、渲染、导出、本地预览服务、最近项目全部在 Rust 中完成。
 - **纯 exe**：`dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:IncludeAllContentForSelfExtract=true` 生成一个 `MoeSiteStudio.exe`（自包含 .NET 运行时，Rust DLL 与 WebView2 加载器一起内嵌），不需要安装。
@@ -28,6 +28,8 @@
 | 极高自由度 | ① 新增 **自定义 HTML 区块**：内容原样输出，可写 `<marquee>`、`<table>`、`<font>`、`<iframe>`、`<style>`、`<script>` 等（从老 IE 风格到现代效果都能做）；② 每个组件新增「**外观 · 自由度**」标签：背景（纯色 / 渐变）、圆角、内边距、上下外边距、最大宽度、边框、柔和阴影；③ 每个区块「高级」标签页：`customClass` 类名 + 代码编辑器里写 `customStyle` 内联样式；④ 站点设置 →「高级 · 极致自由度」：全局**自定义 CSS** 与**自定义 JS**（追加到每个导出页面）；⑤ 页头 / 页脚独立开关；⑥ 主题预设、6 个颜色单独微调、4 种字体、3 种动效（花瓣 / 星光 / 无动效）|
 | 编辑器设置 | 顶栏「⚙ 设置」可调整编辑器自身的 **浅色 / 深色模式**、**界面字号**（小 / 标准 / 大 / 特大）与**代码编辑器字号**；保存在本机 `prefs.json`，只影响编辑器界面，不会写入或影响导出的网站 |
 | 自绘窗口与图标 | 自绘标题栏（应用图标 + 标题 + 最小化 / 最大化 / 关闭）、支持拖动标题栏与边框缩放、双击标题栏最大化；最大化时自动贴合工作区不遮挡任务栏；exe 与窗口均使用自绘应用图标 `Assets/app.ico` |
+| Windows 11 风格与现代动效 | DWM 圆角窗口（`DWMWA_WINDOW_CORNER_PREFERENCE`）、深浅色 DWM 属性同步、保留 `WS_MINIMIZEBOX / WS_MAXIMIZEBOX` 以使用系统原生最小化 / 最大化动画；标题栏使用 Segoe Fluent Icons 窗口按钮并带悬停淡入底色；滚动条改为 12px 圆角细条、滑块改为圆点轨道；页面切换淡入上滑；按钮悬停缩放、卡片/组件悬停上浮、列表行与标签页悬停高亮；首页卡通形象换成会漂浮、眨眼、星星摇摆 / 闪烁的「云朵星灵」 |
+| 深色模式切换 | 修复了切换深色模式时报错的问题（根因：WPF 封存模板时会冻结共享画刷，原地改颜色会抛冻结异常）。现在切换时会用全新主题画刷重建样式与整个窗口界面，并保留编辑器中未保存的修改；DWM 属性同步切换 |
 | 空白模板保持纯白 | 修复了「空白模板添加组件后模板效果又回来」的问题：空白模板默认 `showHeader=false`、`showFooter=false`、`decorations=none`、纯白背景。添加组件后**不会**冒出导航栏、页脚、光斑、花瓣或入场动画；随时可在「站点设置 → 页头页脚 / 装饰动效」里手动打开 |
 | 多页面 / 导出 / 图片导入 | 与旧版一致：顶部页面标签（新建 / 重命名 / 删除）、导出对话框（打开文件夹 / 在浏览器中打开）、图片导入到 `assets/`、校验提示点击跳转 |
 | 命令行打开 | `MoeSiteStudio.exe "D:\某个项目文件夹"` 可直接打开已有项目（也可把快捷方式指向项目文件夹）|
@@ -61,7 +63,8 @@ desktop/MoeSiteStudio/
 ├─ Assets/app.ico            # 应用图标（窗口、标题栏、exe 图标）
 ├─ App.cs                    # [STAThread] 入口（支持命令行项目路径、启动异常日志）
 ├─ MainWindow.cs / .Chrome.cs / .Util.cs   # 自绘标题栏窗口：首页 ↔ 编辑器、Toast、退出保存确认、设置后重建、最大化贴合工作区
-├─ LandingView.cs            # 水色/深色大厅：英雄区 + 猫耳看板娘 + 4 模板卡片 + 最近打开
+├─ Win11.cs                  # Windows 11 窗口适配：DWM 圆角 / 深浅色属性 / 原生窗口动画所需样式
+├─ LandingView.cs            # 水色/深色大厅：英雄区 + 动画看板娘「云朵星灵」 + 4 模板卡片 + 最近打开
 ├─ NewProjectDialog.cs       # 新建项目（名称 + 2×2 模板选择 + 保存位置）
 ├─ Prefs.cs                  # 编辑器偏好设置（深浅色 / 界面字号 / 代码字号，本机 prefs.json）
 ├─ SettingsDialog.cs         # 「⚙ 设置」对话框
@@ -80,7 +83,7 @@ desktop/MoeSiteStudio/
 ├─ Dialogs.cs                # 确认、输入框、颜色选择器
 ├─ Bridge.cs                 # 注入预览页面的编辑桥 JS（仅预览生效，导出不含）
 ├─ Core.cs                   # FFI 封装、JSON 工具、诊断日志
-├─ Ui.cs / Ui.Styles*.cs     # 水色/深色可切换调色板、控件工厂、现代圆角控件样式（TextBox/CheckBox/ComboBox/TabControl/ListBox/ToolTip 等）
+├─ Ui.cs / Ui.Styles*.cs     # 水色/深色主题画刷（切换时重建）、悬停 / 淡入动画工具、现代圆角控件样式（TextBox/CheckBox/ComboBox/TabControl/ListBox/ToolTip/ScrollBar/Slider 等）
 └─ GlobalUsings.cs
 
 release/                      # dotnet publish 单文件产物（MoeSiteStudio.exe，git 忽略）

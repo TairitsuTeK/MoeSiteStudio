@@ -12,6 +12,10 @@ public static partial class Ui
 {
     public static ResourceDictionary BuildStyles()
     {
+        // 先重建滚动条 / 滑块内部部件模板（每次切换主题都使用当前主题的全新画刷）
+        EmptyRepeatButtonTemplate = MakeEmptyRepeatTemplate();
+        ScrollThumbTemplate = MakeScrollThumbTemplate();
+        SliderThumbTemplate = MakeSliderThumbTemplate();
         var res = new ResourceDictionary();
         res[typeof(TextBox)] = MakeTextBoxStyle();
         res[typeof(CheckBox)] = MakeCheckBoxStyle();
@@ -22,6 +26,8 @@ public static partial class Ui
         res[typeof(ListBox)] = MakeListBoxStyle();
         res[typeof(ListBoxItem)] = MakeListBoxItemStyle();
         res[typeof(ToolTip)] = MakeToolTipStyle();
+        res[typeof(ScrollBar)] = MakeScrollBarStyle();
+        res[typeof(Slider)] = MakeSliderStyle();
         return res;
     }
 

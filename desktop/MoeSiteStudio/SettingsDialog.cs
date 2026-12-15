@@ -36,15 +36,22 @@ public static class SettingsDialog
         ok.Margin = new Thickness(8, 0, 0, 0);
         ok.Click += (s, e) =>
         {
+            var oldDark = Prefs.Dark;
             var oldScale = Prefs.UiScale;
             var oldFs = Prefs.CodeFontSize;
             Prefs.Dark = dark;
             Prefs.UiScale = scale;
             Prefs.CodeFontSize = codeFs;
             Prefs.Save();
-            var rebuild = Math.Abs(scale - oldScale) > 0.001 || Math.Abs(codeFs - oldFs) > 0.01;
-            if (owner is MainWindow mw) mw.ApplyPrefs(rebuild);
-            else Prefs.Apply();
+            var changed = dark != oldDark || Math.Abs(scale - oldScale) > 0.001 || Math.Abs(codeFs - oldFs) > 0.01;
+            if (owner is MainWindow mw)
+            {
+                if (changed) mw.ApplyPrefs(true);
+            }
+            else
+            {
+                Prefs.Apply();
+            }
             dlg.Close();
         };
         row.Children.Add(ok);
