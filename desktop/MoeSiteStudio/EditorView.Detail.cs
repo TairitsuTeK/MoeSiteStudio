@@ -18,6 +18,16 @@ public partial class EditorView
         if (_detailTabs.Items.Count > 0) _detailTabs.SelectedIndex = 0;
     }
 
+    /// <summary>预览里直接拖动缩放后同步详细设置里的数值，同时保持当前选中的标签页不跳回第一个。</summary>
+    private void RefreshDetailKeepTabIfOpen()
+    {
+        if (_detailTabs == null || _activeTab.Length == 0) return;
+        if (BlockById(_activeTab) == null) return;
+        var idx = _detailTabs.SelectedIndex;
+        RebuildDetailTabs();
+        if (idx >= 0 && idx < _detailTabs.Items.Count) _detailTabs.SelectedIndex = idx;
+    }
+
     private static TabItem Tab(string header, params UIElement[] fields)
     {
         var sp = new StackPanel { Margin = new Thickness(14, 10, 14, 12) };
@@ -104,7 +114,8 @@ public partial class EditorView
             Ui.Field("内边距", Ui.SliderRow(0, 96, J.I(p, "boxPadding", 0), "px", v => PatchProp("boxPadding", v))),
             Ui.Field("上外边距", Ui.SliderRow(0, 120, J.I(p, "boxMarginTop", 0), "px", v => PatchProp("boxMarginTop", v))),
             Ui.Field("下外边距", Ui.SliderRow(0, 120, J.I(p, "boxMarginBottom", 0), "px", v => PatchProp("boxMarginBottom", v))),
-            Ui.Field("最大宽度（0 = 跟随页面容器）", Ui.SliderRow(0, 1200, J.I(p, "boxMaxWidth", 0), "px", v => PatchProp("boxMaxWidth", v))),
+            Ui.Field("最大宽度（0 = 跟随页面容器；也可在预览里拖动左右边 / 右下角缩放）", Ui.SliderRow(0, 1200, J.I(p, "boxMaxWidth", 0), "px", v => PatchProp("boxMaxWidth", v))),
+            Ui.Field("最小高度（0 = 随内容自适应；也可在预览里拖动底边 / 右下角缩放）", Ui.SliderRow(0, 1200, J.I(p, "boxMinHeight", 0), "px", v => PatchProp("boxMinHeight", v))),
             Ui.Field("边框（CSS border 写法，留空 = 无）", TxtField(J.S(p, "boxBorder"), t => PatchProp("boxBorder", t.Trim())),
                 "例如：2px dashed #4fb8dc 或 1px solid rgba(0,0,0,.2)"),
             CheckField("添加柔和阴影", J.B(p, "boxShadow", false), b => PatchProp("boxShadow", b)));

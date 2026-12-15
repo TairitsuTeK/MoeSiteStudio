@@ -82,6 +82,13 @@ public static class Bridge
 
   window.__wbSelect = function (id) { flush(true); highlight(id || null); };
   window.__wbScrollY = function () { return window.scrollY || 0; };
+  // 供预览拖拽 / 缩放脚本（BridgeDrag.Js）复用的最小接口
+  window.__wbDrag = {
+    send: send,
+    flush: function () { flush(true); },
+    highlight: highlight,
+    sectionOf: sectionOf
+  };
 
   // 从组件库直接拖到预览页面上：宿主在 DataObject 里放了一份 text/plain 标记「moesite-add:<区块类型>」
   function hasPlainText(types) {
@@ -111,6 +118,14 @@ public static class Bridge
   }, true);
 
   document.addEventListener('click', function (ev) {
+    // 预览拖拽 / 缩放刚结束：吞掉这次 click，避免误触发选中或进入文字编辑
+    if (window.__wbSuppressClick) {
+      window.__wbSuppressClick = false;
+      ev.preventDefault();
+      ev.stopPropagation();
+      return;
+    }
+    if (ev.target && ev.target.closest && ev.target.closest('.wb-handle, .wb-ghost, .wb-badge, .wb-size-tip, #__wb-overlay')) return;
     var a = ev.target && ev.target.closest ? ev.target.closest('a') : null;
     if (a) ev.preventDefault();
     var sec = sectionOf(ev.target);
@@ -134,6 +149,13 @@ public static class Bridge
   }, true);
 
   document.addEventListener('dblclick', function (ev) {
+    if (window.__wbSuppressClick) {
+      window.__wbSuppressClick = false;
+      ev.preventDefault();
+      ev.stopPropagation();
+      return;
+    }
+    if (ev.target && ev.target.closest && ev.target.closest('.wb-handle, .wb-ghost, .wb-badge, .wb-size-tip, #__wb-overlay')) return;
     var sec = sectionOf(ev.target);
     if (!sec) return;
     ev.preventDefault();

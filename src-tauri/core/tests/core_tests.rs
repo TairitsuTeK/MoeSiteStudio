@@ -823,6 +823,7 @@ fn render_supports_extended_blocks_and_box_freedom() {
                 "boxMarginTop": 12,
                 "boxMarginBottom": 18,
                 "boxMaxWidth": 620,
+                "boxMinHeight": 240,
                 "boxShadow": true,
                 "boxBorder": "2px dashed #4fb8dc",
                 "customClass": "fancy",
@@ -850,7 +851,7 @@ fn render_supports_extended_blocks_and_box_freedom() {
     assert!(html.contains("图一"));
     assert!(html.contains("style=\"height:72px\""));
     // 通用「外观自由度」样式与自定义样式同时生效
-    assert!(html.contains("style=\"background:#eef8ff;padding:20px;border-radius:24px;margin-top:12px;margin-bottom:18px;max-width:620px;margin-left:auto;margin-right:auto;box-shadow:0 12px 32px rgba(20,40,60,.16);border:2px dashed #4fb8dc;letter-spacing:1px;\""));
+    assert!(html.contains("style=\"background:#eef8ff;padding:20px;border-radius:24px;margin-top:12px;margin-bottom:18px;width:100%;max-width:620px;margin-left:auto;margin-right:auto;min-height:240px;box-shadow:0 12px 32px rgba(20,40,60,.16);border:2px dashed #4fb8dc;letter-spacing:1px;\""));
     assert!(html.contains("block-heading align-left reveal fancy"));
     assert!(html.contains("data-block-id=\"blk_heading\""));
 }

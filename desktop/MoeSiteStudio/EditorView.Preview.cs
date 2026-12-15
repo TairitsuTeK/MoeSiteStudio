@@ -44,7 +44,7 @@ public partial class EditorView
         previewWrap.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         previewWrap.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
         var tipBorder = new Border { Background = Ui.BrPrimarySoft, CornerRadius = new CornerRadius(10), Padding = new Thickness(10, 5, 10, 5), Margin = new Thickness(0, 0, 0, 8) };
-        tipBorder.Child = Ui.Text("💡 单击文字直接修改 · 单击组件看右侧基础设置 · 双击组件在底部标签页打开详细设置 · 左侧组件可拖到结构列表或直接拖到页面上", 11.5, Ui.BrPrimaryStrong, bold: true, wrap: true);
+        tipBorder.Child = Ui.Text("💡 单击文字直接修改 · 单击组件看右侧基础设置 · 双击组件打开详细设置 · 直接拖动预览里的组件可移动位置，拖左右边 / 底边 / 右下角可缩放 · 左侧组件可拖到结构列表或页面上", 11.5, Ui.BrPrimaryStrong, bold: true, wrap: true);
         previewWrap.Children.Add(tipBorder);
 
         _webview = new WebView2 { DefaultBackgroundColor = System.Drawing.Color.White };
@@ -123,6 +123,7 @@ public partial class EditorView
             core.Settings.IsStatusBarEnabled = false;
             core.Settings.IsZoomControlEnabled = false;
             await core.AddScriptToExecuteOnDocumentCreatedAsync(Bridge.Js);
+            await core.AddScriptToExecuteOnDocumentCreatedAsync(BridgeDrag.Js);
             core.WebMessageReceived += OnWebMessage;
             core.NavigationCompleted += OnNavCompleted;
             if (!_previewStarted)
@@ -268,6 +269,21 @@ public partial class EditorView
                 var blocks = Blocks();
                 if (blocks != null) AddBlock(blockType, blocks.Count);
             }
+        }
+        else if (type == "moveblock")
+        {
+            // 在预览页中直接拖动组件：由 BridgeDrag 脚本计算最终插入位置后发来
+            var index = J.I(msg, "index", -1);
+            Diag.Log($"preview moveblock: {id} -> {index}");
+            if (!string.IsNullOrEmpty(id)) MoveBlockTo(id, index);
+        }
+        else if (type == "resizeblock")
+        {
+            // 在预览页中拖动边线 / 边角缩放组件：宽度 → boxMaxWidth，高度 → boxMinHeight
+            var mw = J.I(msg, "maxWidth", -1);
+            var mh = J.I(msg, "minHeight", -1);
+            Diag.Log($"preview resizeblock: {id} w={mw} h={mh}");
+            if (!string.IsNullOrEmpty(id)) ApplyPreviewResize(id, mw, mh);
         }
         else if (type == "text" || type == "text-cancel")
         {

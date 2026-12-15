@@ -536,7 +536,8 @@ public partial class EditorView
         MarkDirty();
         RefreshBlockList();
         PruneDetailTabs();
-        if (_activeTab.Length > 0) RebuildDetailTabs();
+        // 保持当前详细设置标签页的选中项（例如拖动排序 / 从预览缩放后不跳回第一个标签）
+        RefreshDetailKeepTabIfOpen();
         RefreshBasicPanelSafe();
         _previewTimer.Stop();
         _previewTimer.Start();
@@ -557,6 +558,50 @@ public partial class EditorView
         blocks.RemoveAt(from);
         blocks.Insert(to, node);
         AfterStructureChange();
+    }
+
+    /// <summary>预览页直接拖动组件排序：finalIndex 是移除该组件后的最终插入下标（0..count-1）。</summary>
+    private void MoveBlockTo(string id, int finalIndex)
+    {
+        var blocks = Blocks();
+        if (blocks == null) return;
+        var cur = BlockIndex(id);
+        if (cur < 0) return;
+        finalIndex = Math.Clamp(finalIndex, 0, blocks.Count - 1);
+        if (finalIndex == cur)
+        {
+            RefreshBlockList();
+            return;
+        }
+        var node = blocks[cur];
+        blocks.RemoveAt(cur);
+        blocks.Insert(finalIndex, node);
+        _blockId = id;
+        AfterStructureChange();
+    }
+
+    /// <summary>预览页拖动缩放：宽度写 boxMaxWidth（0 = 跟随容器），高度写 boxMinHeight（0 = 随内容自适应）。</summary>
+    private void ApplyPreviewResize(string id, int maxWidth, int minHeight)
+    {
+        var block = BlockById(id);
+        if (block == null) return;
+        var props = PropsOf(block);
+        if (maxWidth >= 0)
+        {
+            if (maxWidth == 0) props.Remove("boxMaxWidth");
+            else props["boxMaxWidth"] = Math.Clamp(maxWidth, 200, 1600);
+        }
+        if (minHeight >= 0)
+        {
+            if (minHeight == 0) props.Remove("boxMinHeight");
+            else props["boxMinHeight"] = Math.Clamp(minHeight, 40, 2000);
+        }
+        MarkDirty();
+        UpdateRowSummary(id);
+        RefreshDetailKeepTabIfOpen();
+        RefreshBasicPanelSafe();
+        _previewTimer.Stop();
+        _previewTimer.Start();
     }
 
     private void MoveBlockBy(string id, int delta)

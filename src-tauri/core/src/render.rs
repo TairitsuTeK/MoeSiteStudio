@@ -559,10 +559,17 @@ fn box_style(block: &Block) -> String {
     }
     if let Some(v) = prop_int(block, "boxMaxWidth") {
         if (200..=1600).contains(&v) {
+            // 注意：body 是 column flex 容器，只写 max-width + auto margin 会让区块按内容宽度收缩，
+            // 加上 width:100% 才能让经过缩放的区块宽度精确等于 max-width（与预览拖动缩放手柄所见一致）。
             let _ = write!(
                 css,
-                "max-width:{v}px;margin-left:auto;margin-right:auto;"
+                "width:100%;max-width:{v}px;margin-left:auto;margin-right:auto;"
             );
+        }
+    }
+    if let Some(v) = prop_int(block, "boxMinHeight") {
+        if (1..=2000).contains(&v) {
+            let _ = write!(css, "min-height:{v}px;");
         }
     }
     if block.prop_bool_or("boxShadow", false) {
