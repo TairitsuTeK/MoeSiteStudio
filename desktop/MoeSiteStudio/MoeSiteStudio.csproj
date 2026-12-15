@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>MoeSiteStudio</AssemblyName>
+    <RootNamespace>MoeSiteStudio</RootNamespace>
+    <Version>1.0.0</Version>
+    <Product>萌站工坊</Product>
+    <Description>萌站工坊 · 个人网站制造器（.NET WPF 前端 + Rust 核心）</Description>
+    <EnableDefaultApplicationDefinition>false</EnableDefaultApplicationDefinition>
+    <SatelliteResourceLanguages>zh-Hans</SatelliteResourceLanguages>
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.*" />
+    <PackageReference Include="AvalonEdit" Version="6.3.0.90" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\app.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Rust 核心（moesite_core.dll）：构建前由 cargo 生成；随程序复制并在单文件发布时内嵌 -->
+    <None Include="..\..\src-tauri\target\release\moesite_core.dll" Link="moesite_core.dll" CopyToOutputDirectory="PreserveNewest" Condition="Exists('..\..\src-tauri\target\release\moesite_core.dll')" />
+    <None Include="..\..\src-tauri\target\release\WebView2Loader.dll" Link="WebView2Loader.dll" CopyToOutputDirectory="PreserveNewest" Condition="Exists('..\..\src-tauri\target\release\WebView2Loader.dll')" />
+  </ItemGroup>
+
+</Project>

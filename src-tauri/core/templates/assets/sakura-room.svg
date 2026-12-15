@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-label="小樱的房间">
+  <defs>
+    <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff0f8"/>
+      <stop offset="1" stop-color="#ffe2f0"/>
+    </linearGradient>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a2d86"/>
+      <stop offset="0.6" stop-color="#7b5fd0"/>
+      <stop offset="1" stop-color="#ff9ecf"/>
+    </linearGradient>
+    <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffd9c2"/>
+      <stop offset="1" stop-color="#ffc9ac"/>
+    </linearGradient>
+  </defs>
+  <!-- 墙与地板 -->
+  <rect width="640" height="270" fill="url(#wall)"/>
+  <rect y="270" width="640" height="90" fill="url(#floor)"/>
+  <!-- 墙纸小圆点 -->
+  <g fill="#ffffff" opacity=".55">
+    <circle cx="60" cy="60" r="7"/><circle cx="150" cy="120" r="6"/><circle cx="40" cy="190" r="6"/>
+    <circle cx="600" cy="70" r="7"/><circle cx="520" cy="210" r="6"/><circle cx="580" cy="170" r="5"/>
+  </g>
+  <!-- 窗户 -->
+  <rect x="196" y="42" width="248" height="190" rx="26" fill="#ffffff" stroke="#ffc2dd" stroke-width="10"/>
+  <rect x="212" y="58" width="216" height="158" rx="16" fill="url(#sky)"/>
+  <!-- 月亮与星星 -->
+  <circle cx="376" cy="104" r="26" fill="#fff3c4"/>
+  <circle cx="388" cy="96" r="24" fill="#5a48b0" opacity=".9"/>
+  <g fill="#ffffff">
+    <path d="M248 96 l4 9 9 4 -9 4 -4 9 -4 -9 -9 -4 9 -4 z"/>
+    <circle cx="300" cy="130" r="4"/>
+    <circle cx="270" cy="170" r="3.4"/>
+    <circle cx="352" cy="168" r="3.6"/>
+    <path d="M396 150 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3 z" opacity=".9"/>
+    <circle cx="330" cy="84" r="3"/>
+  </g>
+  <!-- 窗台小植物 -->
+  <rect x="286" y="200" width="68" height="12" rx="6" fill="#ffffff" stroke="#ffc2dd" stroke-width="4"/>
+  <path d="M310 200 q-14 -22 -24 -20 q4 16 24 22 z" fill="#7fd6c2"/>
+  <path d="M316 200 q4 -26 18 -28 q4 18 -10 30 z" fill="#5cc9b4"/>
+  <rect x="306" y="194" width="28" height="10" rx="4" fill="#ff9ecf"/>
+  <!-- 窗帘 -->
+  <path d="M180 42 q28 60 6 190 h-34 q16 -100 -6 -190 z" fill="#ffb3d6"/>
+  <path d="M460 42 q-28 60 -6 190 h34 q-16 -100 6 -190 z" fill="#ffb3d6"/>
+  <!-- 书桌 -->
+  <rect x="84" y="238" width="178" height="14" rx="7" fill="#ffb3d6"/>
+  <rect x="98" y="252" width="12" height="58" rx="6" fill="#f29bbf"/>
+  <rect x="236" y="252" width="12" height="58" rx="6" fill="#f29bbf"/>
+  <!-- 台灯 -->
+  <rect x="120" y="196" width="44" height="10" rx="5" fill="#b388ff"/>
+  <rect x="138" y="206" width="8" height="32" fill="#c9b8ff"/>
+  <path d="M112 196 l30 -42 h20 l30 42 z" fill="#ffd166"/>
+  <!-- 笔记本 -->
+  <rect x="176" y="222" width="64" height="16" rx="4" fill="#ffffff" stroke="#d9c8ff" stroke-width="4"/>
+  <!-- 地毯 -->
+  <ellipse cx="470" cy="312" rx="126" ry="34" fill="#ffe9f4" stroke="#ffc2dd" stroke-width="6"/>
+  <ellipse cx="470" cy="312" rx="80" ry="20" fill="none" stroke="#ffd0e4" stroke-width="5" stroke-dasharray="10 10"/>
+  <!-- 懒人沙发 + 抱枕 -->
+  <path d="M404 306 q-6 -58 44 -58 q50 0 44 58 z" fill="#c9b8ff"/>
+  <path d="M430 268 q10 -18 26 0 q-4 14 -13 14 q-9 0 -13 -14 z" fill="#ffffff"/>
+  <!-- 星星挂饰 -->
+  <path d="M84 96 l5 12 12 5 -12 5 -5 12 -5 -12 -12 -5 12 -5 z" fill="#ffd166"/>
+  <path d="M556 118 l5 12 12 5 -12 5 -5 12 -5 -12 -12 -5 12 -5 z" fill="#ff8fb8"/>
+</svg>

@@ -1,0 +1,104 @@
+{
+  "formatVersion": 1,
+  "id": "",
+  "name": "",
+  "createdAt": "",
+  "updatedAt": "",
+  "settings": {
+    "siteTitle": "星屑作品集",
+    "siteDescription": "插画与设计作品集 —— 把每一颗星屑都收集起来。",
+    "footerText": "© {year} {siteTitle} ✦ 每一份作品都是一颗星",
+    "decorations": "stars",
+    "theme": {
+      "preset": "starry",
+      "mode": "dark",
+      "primary": "#ff8ad8",
+      "accent": "#8f9bff",
+      "background": "#151030",
+      "surface": "#231a4d",
+      "text": "#f4f0ff",
+      "muted": "#b4abdc",
+      "font": "rounded"
+    }
+  },
+  "pages": [
+    {
+      "id": "pg_home",
+      "title": "首页",
+      "slug": "index",
+      "isHome": true,
+      "blocks": [
+        {
+          "id": "blk_1",
+          "type": "heading",
+          "props": { "text": "把星屑收集起来 ✦", "level": 1, "align": "center", "color": "", "anchor": "" }
+        },
+        {
+          "id": "blk_2",
+          "type": "paragraph",
+          "props": { "text": "你好，我是星野。这里收录了我的插画、海报和一点点奇思妙想。\n愿每一颗星屑，都能落在你的心上。", "size": "lg", "align": "center", "color": "" }
+        },
+        {
+          "id": "blk_3",
+          "type": "image",
+          "props": { "src": "assets/starry-banner.svg", "alt": "星夜插画横幅", "caption": "夜色中的灵感收集所", "width": "full", "radius": 24, "align": "center" }
+        },
+        {
+          "id": "blk_4",
+          "type": "button",
+          "props": { "label": "浏览作品", "href": "#works", "style": "primary", "align": "center", "newTab": false }
+        },
+        {
+          "id": "blk_5",
+          "type": "divider",
+          "props": { "style": "gradient", "color": "", "width": "full" }
+        },
+        {
+          "id": "blk_6",
+          "type": "heading",
+          "props": { "text": "精选作品", "level": 2, "align": "left", "color": "", "anchor": "works" }
+        },
+        {
+          "id": "blk_7",
+          "type": "card",
+          "props": { "title": "《月兔的邮局》", "text": "为绘本创作的封面插画。\n在月亮背面，有一间只在深夜营业的小邮局。", "image": "assets/starry-work-moon.svg", "linkLabel": "查看详情", "href": "https://example.com/works/moon-post", "layout": "vertical", "accent": true }
+        },
+        {
+          "id": "blk_8",
+          "type": "card",
+          "props": { "title": "《薄荷汽水夏日》", "text": "清爽的夏日主题海报，用了大量薄荷绿与柠檬黄。", "image": "assets/starry-work-soda.svg", "linkLabel": "查看详情", "href": "https://example.com/works/soda", "layout": "vertical", "accent": false }
+        },
+        {
+          "id": "blk_9",
+          "type": "card",
+          "props": { "title": "《星屑采集器》", "text": "像素风小游戏的角色设定与界面设计。", "image": "assets/starry-work-star.svg", "linkLabel": "", "href": "", "layout": "vertical", "accent": true }
+        },
+        {
+          "id": "blk_10",
+          "type": "divider",
+          "props": { "style": "gradient", "color": "", "width": "small" }
+        },
+        {
+          "id": "blk_11",
+          "type": "heading",
+          "props": { "text": "联系我", "level": 2, "align": "center", "color": "", "anchor": "contact" }
+        },
+        {
+          "id": "blk_12",
+          "type": "paragraph",
+          "props": { "text": "想约稿、合作，或者只是想聊聊星星，都欢迎给我写信～", "size": "md", "align": "center", "color": "" }
+        },
+        {
+          "id": "blk_13",
+          "type": "button",
+          "props": { "label": "给我发邮件", "href": "mailto:hello@example.com", "style": "primary", "align": "center", "newTab": false }
+        },
+        {
+          "id": "blk_14",
+          "type": "button",
+          "props": { "label": "回到顶部", "href": "#top", "style": "soft", "align": "center", "newTab": false }
+        }
+      ]
+    }
+  ]
+}

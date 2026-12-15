@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-label="月兔的邮局插画">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1a1248"/>
+      <stop offset="1" stop-color="#4a2f96"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#fff3c4" stop-opacity=".65"/>
+      <stop offset="1" stop-color="#fff3c4" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="640" height="360" fill="url(#bg)"/>
+  <circle cx="320" cy="190" r="190" fill="url(#glow)"/>
+  <!-- 星星 -->
+  <g fill="#ffffff">
+    <circle cx="70" cy="64" r="3"/><circle cx="150" cy="120" r="2.2"/><circle cx="560" cy="80" r="3.2"/>
+    <circle cx="500" cy="290" r="2.4"/><circle cx="96" cy="300" r="2.6"/><circle cx="590" cy="200" r="2"/>
+    <path d="M120 190 l5 12 12 5 -12 5 -5 12 -5 -12 -12 -5 12 -5 z" fill="#ffe9a8"/>
+    <path d="M540 150 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4 z" fill="#ffc2ec"/>
+  </g>
+  <!-- 大月亮 -->
+  <circle cx="320" cy="196" r="118" fill="#fff3c4"/>
+  <circle cx="270" cy="150" r="16" fill="#ffe59a"/>
+  <circle cx="366" cy="132" r="11" fill="#ffe59a"/>
+  <circle cx="392" cy="222" r="19" fill="#ffe59a"/>
+  <circle cx="268" cy="236" r="10" fill="#ffe59a"/>
+  <!-- 兔子剪影 -->
+  <g transform="translate(314 172)" fill="#4a2f96">
+    <ellipse cx="0" cy="0" rx="30" ry="27"/>
+    <ellipse cx="-14" cy="-40" rx="8" ry="26" transform="rotate(-14 -14 -40)"/>
+    <ellipse cx="14" cy="-42" rx="8" ry="26" transform="rotate(12 14 -42)"/>
+    <circle cx="-24" cy="4" r="13"/>
+  </g>
+  <!-- 信封 -->
+  <g transform="translate(454 118) rotate(14)">
+    <rect x="-30" y="-20" width="60" height="40" rx="7" fill="#ffc2ec"/>
+    <path d="M-30 -16 L0 6 L30 -16" fill="none" stroke="#b388ff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="0" cy="8" r="5" fill="#ff5d8f"/>
+  </g>
+  <!-- 云朵 -->
+  <path d="M40 330 q18 -26 44 -6 q22 -14 40 2 q16 3 8 20 h-88 q-14 -7 -4 -16 z" fill="#6a4fc0" opacity=".7"/>
+  <path d="M470 322 q16 -22 38 -5 q20 -12 36 2 q16 3 8 18 h-80 q-12 -7 -2 -15 z" fill="#6a4fc0" opacity=".7"/>
+</svg>

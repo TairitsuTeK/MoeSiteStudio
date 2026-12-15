@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 560" role="img" aria-label="薄荷汽水铺的夏日横幅">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#d8fbf3"/>
+      <stop offset="0.55" stop-color="#a8f0e2"/>
+      <stop offset="1" stop-color="#ffe9a8"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#49c7b4"/>
+    </linearGradient>
+    <linearGradient id="lemon" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff3a8"/>
+      <stop offset="1" stop-color="#ffb703"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="560" fill="url(#bg)"/>
+  <!-- 云 -->
+  <path d="M120 150 q28 -44 68 -8 q34 -22 62 2 q26 4 14 30 h-136 q-22 -10 -8 -24 z" fill="#ffffff" opacity=".8"/>
+  <path d="M920 110 q24 -38 60 -7 q30 -20 54 2 q22 4 12 26 h-118 q-20 -8 -8 -21 z" fill="#ffffff" opacity=".8"/>
+  <path d="M1020 420 q22 -34 54 -6 q28 -18 50 2 q20 3 10 24 h-106 q-18 -8 -8 -20 z" fill="#ffffff" opacity=".7"/>
+  <!-- 太阳 -->
+  <circle cx="1120" cy="120" r="56" fill="#ffd166"/>
+  <g stroke="#ffd166" stroke-width="9" stroke-linecap="round">
+    <path d="M1120 40 v-16 M1120 200 v16 M1040 120 h-16 M1200 120 h16 M1064 64 l-11 -11 M1176 176 l11 11 M1176 64 l11 -11 M1064 176 l-11 11"/>
+  </g>
+  <!-- 大汽水杯 -->
+  <g transform="translate(420 290)">
+    <path d="M-118 -150 L118 -150 L92 170 Q90 190 70 190 L-70 190 Q-90 190 -92 170 Z" fill="url(#glass)" opacity=".95"/>
+    <path d="M-112 -104 L112 -104 L92 170 Q90 190 70 190 L-70 190 Q-90 190 -92 170 Z" fill="#2fc8b8" opacity=".5"/>
+    <!-- 冰块 -->
+    <rect x="-64" y="-84" width="58" height="58" rx="12" fill="#ffffff" opacity=".75" transform="rotate(-12 -35 -55)"/>
+    <rect x="12" y="-70" width="54" height="54" rx="12" fill="#ffffff" opacity=".65" transform="rotate(10 39 -43)"/>
+    <rect x="-24" y="-18" width="48" height="48" rx="10" fill="#ffffff" opacity=".5" transform="rotate(-6 0 6)"/>
+    <!-- 气泡 -->
+    <g fill="#ffffff">
+      <circle cx="-30" cy="60" r="10" opacity=".8"/><circle cx="34" cy="86" r="7" opacity=".8"/>
+      <circle cx="-6" cy="126" r="9" opacity=".7"/><circle cx="44" cy="30" r="6" opacity=".8"/>
+      <circle cx="-52" cy="112" r="6" opacity=".75"/><circle cx="14" cy="6" r="5" opacity=".8"/>
+    </g>
+    <!-- 吸管 -->
+    <path d="M50 -150 L96 -232 L128 -232" fill="none" stroke="#ff8fb8" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- 杯口 -->
+    <ellipse cx="0" cy="-150" rx="118" ry="22" fill="#ffffff" opacity=".9"/>
+    <!-- 薄荷叶装饰 -->
+    <g transform="translate(-98 -140)">
+      <path d="M0 26 q-26 -30 -6 -54 q22 18 6 54 z" fill="#1f9e8c"/>
+      <path d="M6 26 q8 -38 34 -44 q4 30 -34 44 z" fill="#2fc8b8"/>
+    </g>
+  </g>
+  <!-- 柠檬片 -->
+  <g transform="translate(708 380)">
+    <circle r="86" fill="url(#lemon)"/>
+    <circle r="68" fill="#fff6cf"/>
+    <g stroke="#ffb703" stroke-width="10" stroke-linecap="round">
+      <path d="M0 -58 V-8 M0 58 V8 M-58 0 H-8 M58 0 H8"/>
+      <path d="M-41 -41 L-8 -8 M41 41 L8 8 M41 -41 L8 -8 M-41 41 L-8 8"/>
+    </g>
+    <circle r="8" fill="#ffb703"/>
+  </g>
+  <!-- 汽水瓶 -->
+  <g transform="translate(830 200) rotate(18)">
+    <rect x="-34" y="-70" width="68" height="170" rx="26" fill="#ffffff" opacity=".9"/>
+    <rect x="-34" y="-16" width="68" height="90" rx="6" fill="#2fc8b8" opacity=".55"/>
+    <rect x="-16" y="-104" width="32" height="44" rx="8" fill="#ffffff" opacity=".9"/>
+    <rect x="-20" y="-116" width="40" height="18" rx="6" fill="#ff8fb8"/>
+    <rect x="-18" y="2" width="36" height="34" rx="8" fill="#ffffff" opacity=".85"/>
+    <path d="M-8 14 h16 M-8 26 h16" stroke="#2fc8b8" stroke-width="5" stroke-linecap="round"/>
+  </g>
+  <!-- 小草与星星 -->
+  <g stroke="#1f9e8c" stroke-width="8" stroke-linecap="round" opacity=".8">
+    <path d="M140 560 q12 -54 34 -76"/><path d="M176 560 q-6 -44 10 -70"/>
+    <path d="M1180 560 q-10 -46 -28 -68"/><path d="M1214 560 q8 -42 -6 -64"/>
+  </g>
+  <g fill="#ffffff" opacity=".95">
+    <path d="M250 250 l6 14 14 6 -14 6 -6 14 -6 -14 -14 -6 14 -6 z"/>
+    <path d="M980 300 l5 12 12 5 -12 5 -5 12 -5 -12 -12 -5 12 -5 z"/>
+  </g>
+  <circle cx="640" cy="80" r="8" fill="#ffffff" opacity=".8"/>
+  <circle cx="190" cy="330" r="7" fill="#ffd166" opacity=".9"/>
+</svg>

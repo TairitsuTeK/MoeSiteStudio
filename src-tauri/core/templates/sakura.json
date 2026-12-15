@@ -1,0 +1,60 @@
+{
+  "formatVersion": 1,
+  "id": "",
+  "name": "",
+  "createdAt": "",
+  "updatedAt": "",
+  "settings": {
+    "siteTitle": "小樱的小站",
+    "siteDescription": "小樱的个人小站：记录画画、唱歌和日常的小小世界。",
+    "footerText": "© {year} {siteTitle} ✿ 用 ♡ 制作",
+    "decorations": "petals",
+    "theme": {
+      "preset": "sakura",
+      "mode": "light",
+      "primary": "#ff6fa5",
+      "accent": "#8b7cff",
+      "background": "#fff5f9",
+      "surface": "#ffffff",
+      "text": "#3a2b4d",
+      "muted": "#8a7a9e",
+      "font": "rounded"
+    }
+  },
+  "pages": [
+    {
+      "id": "pg_home",
+      "title": "首页",
+      "slug": "index",
+      "isHome": true,
+      "blocks": [
+        { "id": "blk_1", "type": "heading", "props": { "text": "你好呀，我是小樱 ✿", "level": 1, "align": "center", "color": "", "anchor": "" } },
+        { "id": "blk_2", "type": "paragraph", "props": { "text": "一名喜欢画画、唱歌和做小游戏的二次元高中生。\n欢迎来到我的小站，这里记录着我的日常与小小的梦想～", "size": "lg", "align": "center", "color": "" } },
+        { "id": "blk_3", "type": "image", "props": { "src": "assets/sakura-avatar.svg", "alt": "小樱的头像", "caption": "今天也要元气满满！", "width": "small", "radius": 36, "align": "center" } },
+        { "id": "blk_4", "type": "button", "props": { "label": "认识一下小樱", "href": "page:about", "style": "primary", "align": "center", "newTab": false } },
+        { "id": "blk_5", "type": "button", "props": { "label": "给我写封信", "href": "mailto:hello@example.com", "style": "soft", "align": "center", "newTab": false } },
+        { "id": "blk_6", "type": "divider", "props": { "style": "gradient", "color": "", "width": "full" } },
+        { "id": "blk_7", "type": "heading", "props": { "text": "小小的爱好", "level": 2, "align": "center", "color": "", "anchor": "hobbies" } },
+        { "id": "blk_8", "type": "card", "props": { "title": "画画是超能力！", "text": "最喜欢用画笔记录每天的心情。\n梦想是有一天能画出属于自己的绘本。", "image": "assets/sakura-painting.svg", "linkLabel": "看看关于我", "href": "page:about", "layout": "horizontal", "accent": true } },
+        { "id": "blk_9", "type": "card", "props": { "title": "游戏宅的快乐", "text": "独立游戏、音游、像素风都超喜欢！\n周末最大的幸福就是窝在被子里通关。", "image": "assets/sakura-game.svg", "linkLabel": "", "href": "", "layout": "horizontal", "accent": false } },
+        { "id": "blk_10", "type": "button", "props": { "label": "去「关于我」页面看看", "href": "page:about", "style": "primary", "align": "center", "newTab": false } }
+      ]
+    },
+    {
+      "id": "pg_about",
+      "title": "关于我",
+      "slug": "about",
+      "isHome": false,
+      "blocks": [
+        { "id": "blk_11", "type": "heading", "props": { "text": "关于小樱", "level": 1, "align": "center", "color": "", "anchor": "" } },
+        { "id": "blk_12", "type": "paragraph", "props": { "text": "这里是关于我的小档案！很高兴认识你～", "size": "md", "align": "center", "color": "" } },
+        { "id": "blk_13", "type": "image", "props": { "src": "assets/sakura-room.svg", "alt": "小樱的房间", "caption": "我的小房间，窗外总是有星星", "width": "wide", "radius": 24, "align": "center" } },
+        { "id": "blk_14", "type": "divider", "props": { "style": "dotted", "color": "", "width": "medium" } },
+        { "id": "blk_15", "type": "heading", "props": { "text": "我的小档案", "level": 2, "align": "left", "color": "", "anchor": "" } },
+        { "id": "blk_16", "type": "card", "props": { "title": "基本信息", "text": "昵称：小樱\n属性：元气少女\n爱好：画画 / 唱歌 / 独立游戏\n口头禅：「明天也要加油呀！」", "image": "", "linkLabel": "", "href": "", "layout": "vertical", "accent": true } },
+        { "id": "blk_17", "type": "card", "props": { "title": "最近在做什么", "text": "正在学习做网页，想给自己做一个漂漂亮亮的个人主页！\n偶尔也会在周末画画摸鱼～", "image": "assets/sakura-painting.svg", "linkLabel": "", "href": "", "layout": "horizontal", "accent": false } },
+        { "id": "blk_18", "type": "button", "props": { "label": "返回首页", "href": "page:index", "style": "soft", "align": "center", "newTab": false } }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,116 @@
+using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Media;
+
+namespace MoeSiteStudio;
+
+/// <summary>通用小对话框：确认、输入框、颜色选择。</summary>
+public static class Dlg
+{
+    public static bool Confirm(Window owner, string title, string message)
+        => MessageBox.Show(owner, message, title, MessageBoxButton.OKCancel, MessageBoxImage.Question) == MessageBoxResult.OK;
+
+    public static string Prompt(Window owner, string title, string label, string initial)
+    {
+        var dlg = MakeWindow(owner, title, 420, 190);
+        var root = new StackPanel { Margin = new Thickness(20) };
+        root.Children.Add(Ui.Field(label, Ui.Input(initial)));
+        var input = (TextBox)((StackPanel)root.Children[0]).Children[1];
+        string result = null;
+        var row = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 8, 0, 0) };
+        row.Children.Add(Ui.Btn("取消", false, () => dlg.Close()));
+        var btn = Ui.Btn("确定", true, () => { });
+        btn.Margin = new Thickness(8, 0, 0, 0);
+        btn.Click += (s, e) => { result = input.Text.Trim(); dlg.Close(); };
+        row.Children.Add(btn);
+        root.Children.Add(row);
+        dlg.Content = root;
+        dlg.Loaded += (s, e) => { input.Focus(); input.SelectAll(); };
+        input.KeyDown += (s, e) => { if (e.Key == Key.Enter) { result = input.Text.Trim(); dlg.Close(); } };
+        dlg.ShowDialog();
+        return result;
+    }
+
+    public static Window MakeWindow(Window owner, string title, double width, double height)
+        => new Window
+        {
+            Title = title,
+            Owner = owner,
+            Width = width,
+            Height = height,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            ResizeMode = ResizeMode.NoResize,
+            ShowInTaskbar = false,
+            Background = Ui.BrBg,
+            FontFamily = owner?.FontFamily ?? new FontFamily("Microsoft YaHei UI, Segoe UI"),
+            FontSize = 13.5,
+            WindowStyle = WindowStyle.SingleBorderWindow,
+        };
+
+    private static readonly string[] Palette =
+    {
+        "#4fb8dc", "#6f8cff", "#1c98b8", "#35b7d8", "#2fc8b8", "#7cd6f0",
+        "#a8e4f6", "#d6f2fb", "#ffffff", "#f2fbfe", "#1f4252", "#6c93a4",
+        "#000000", "#333333", "#666666", "#999999", "#ff6fa5", "#ffb703",
+        "#16a34a", "#f97316", "#8b5cf6", "#0ea5e9", "#e64d72", "#8a7a9e",
+    };
+
+    /// <summary>颜色选择对话框：十六进制输入 + 水色系/基础色板。返回 null 表示取消。</summary>
+    public static string PickColor(Window owner, string initial, string title = "选择颜色")
+    {
+        var dlg = MakeWindow(owner, title, 380, 360);
+        var root = new StackPanel { Margin = new Thickness(18) };
+        var preview = new Border { Height = 42, CornerRadius = new CornerRadius(10), BorderBrush = Ui.BrBorderStrong, BorderThickness = new Thickness(1) };
+        var hex = Ui.Input(initial ?? "#4fb8dc");
+        void PaintPreview(string h) { preview.Background = Ui.HexBrush(h, Brushes.White); }
+        PaintPreview(hex.Text);
+        hex.TextChanged += (s, e) => PaintPreview(hex.Text);
+        root.Children.Add(Ui.Field("颜色预览", preview));
+        root.Children.Add(Ui.Field("十六进制颜色（#rrggbb）", hex));
+
+        var wrap = new WrapPanel { Margin = new Thickness(0, 2, 0, 8) };
+        foreach (var c in Palette)
+        {
+            var sw = new Border
+            {
+                Width = 30,
+                Height = 30,
+                CornerRadius = new CornerRadius(8),
+                Margin = new Thickness(0, 0, 6, 6),
+                Background = Ui.HexBrush(c, Brushes.Gray),
+                BorderBrush = Ui.BrBorderStrong,
+                BorderThickness = new Thickness(1),
+                Cursor = Cursors.Hand,
+                ToolTip = c,
+            };
+            sw.MouseLeftButtonDown += (s, e) => { hex.Text = c; PaintPreview(c); };
+            wrap.Children.Add(sw);
+        }
+        root.Children.Add(wrap);
+
+        string result = null;
+        var row = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
+        row.Children.Add(Ui.Btn("取消", false, () => dlg.Close()));
+        var ok = Ui.Btn("确定", true, () => { });
+        ok.Margin = new Thickness(8, 0, 0, 0);
+        ok.Click += (s, e) =>
+        {
+            var v = hex.Text.Trim();
+            if (!Regex.IsMatch(v, "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"))
+            {
+                MessageBox.Show(dlg, "请输入有效的十六进制颜色，例如 #4fb8dc 或 #fff", "颜色格式不正确", MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+            result = v;
+            dlg.Close();
+        };
+        row.Children.Add(ok);
+        root.Children.Add(row);
+        dlg.Content = root;
+        dlg.ShowDialog();
+        return result;
+    }
+}

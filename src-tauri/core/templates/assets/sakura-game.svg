@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-label="游戏的插画">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e4dcff"/>
+      <stop offset="1" stop-color="#ffe0f0"/>
+    </linearGradient>
+    <linearGradient id="pad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#efe8ff"/>
+    </linearGradient>
+    <linearGradient id="heart" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff8fb8"/>
+      <stop offset="1" stop-color="#ff5d8f"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" fill="url(#bg)"/>
+  <circle cx="96" cy="80" r="86" fill="#ffffff" opacity=".32"/>
+  <circle cx="560" cy="300" r="104" fill="#ffffff" opacity=".25"/>
+  <!-- 云 -->
+  <path d="M64 250 q20 -30 48 -6 q24 -16 44 2 q18 4 10 22 h-96 q-16 -8 -6 -18 z" fill="#ffffff" opacity=".8"/>
+  <path d="M462 86 q16 -24 38 -5 q20 -12 36 2 q16 3 8 18 h-80 q-12 -7 -2 -15 z" fill="#ffffff" opacity=".75"/>
+  <!-- 游戏手柄 -->
+  <g transform="translate(320 196)">
+    <path d="M-130 -58 C-150 -58 -168 -20 -168 22 C-168 64 -146 86 -118 82 C-96 78 -82 58 -64 52 L64 52 C82 58 96 78 118 82 C146 86 168 64 168 22 C168 -20 150 -58 130 -58 Z" fill="url(#pad)" stroke="#c9b8ff" stroke-width="8"/>
+    <!-- 十字键 -->
+    <rect x="-118" y="-14" width="62" height="22" rx="8" fill="#8b7cff"/>
+    <rect x="-98" y="-34" width="22" height="62" rx="8" fill="#8b7cff"/>
+    <!-- 按钮 -->
+    <circle cx="86" cy="-8" r="13" fill="#ff8fb8"/>
+    <circle cx="112" cy="16" r="13" fill="#ffd166"/>
+    <circle cx="60" cy="16" r="13" fill="#7fd6c2"/>
+    <circle cx="86" cy="40" r="13" fill="#8fd8ff"/>
+    <!-- 中间小爱心 -->
+    <path d="M-8 6 c-9 -6 -14 -11 -14 -16 a7 7 0 0 1 14 -3 a7 7 0 0 1 14 3 c0 5 -5 10 -14 16 z" fill="url(#heart)" transform="translate(0 12) scale(1.3)"/>
+  </g>
+  <!-- 飘起来的爱心和星星 -->
+  <path d="M116 128 c-12 -8 -18 -15 -18 -22 a10 10 0 0 1 18 -4 a10 10 0 0 1 18 4 c0 7 -6 14 -18 22 z" fill="url(#heart)" opacity=".9" transform="translate(0 14)"/>
+  <path d="M520 158 c-9 -6 -14 -11 -14 -16 a7 7 0 0 1 14 -3 a7 7 0 0 1 14 3 c0 5 -5 10 -14 16 z" fill="#ff8fb8" opacity=".8"/>
+  <path d="M170 86 l6 14 14 6 -14 6 -6 14 -6 -14 -14 -6 14 -6 z" fill="#ffffff" opacity=".95"/>
+  <path d="M484 260 l5 11 11 5 -11 5 -5 11 -5 -11 -11 -5 11 -5 z" fill="#ffd166" opacity=".95"/>
+  <circle cx="90" cy="176" r="7" fill="#b388ff" opacity=".7"/>
+  <circle cx="572" cy="120" r="9" fill="#ffffff" opacity=".8"/>
+</svg>

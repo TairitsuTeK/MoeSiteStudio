@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480" role="img" aria-label="小樱的头像">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffe3f1"/>
+      <stop offset="1" stop-color="#e9dcff"/>
+    </linearGradient>
+    <linearGradient id="hair" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffa5d0"/>
+      <stop offset="1" stop-color="#ff7eb3"/>
+    </linearGradient>
+    <linearGradient id="petal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffd166"/>
+      <stop offset="1" stop-color="#ff8fb8"/>
+    </linearGradient>
+  </defs>
+  <circle cx="240" cy="240" r="228" fill="url(#bg)"/>
+  <circle cx="240" cy="240" r="210" fill="none" stroke="#ffffff" stroke-width="10" opacity=".75"/>
+  <!-- 后发 -->
+  <path d="M100 252 C100 122 160 70 240 70 C320 70 380 122 380 252 C380 332 360 362 340 382 L140 382 C120 362 100 332 100 252 Z" fill="url(#hair)"/>
+  <!-- 脸 -->
+  <ellipse cx="240" cy="262" rx="104" ry="96" fill="#fff4f3"/>
+  <!-- 刘海 -->
+  <path d="M132 242 C140 150 190 108 240 108 C290 108 340 150 348 242 C330 202 300 188 282 184 C288 202 288 220 282 234 C270 202 248 186 226 182 C232 202 230 222 222 236 C206 206 178 194 158 198 C148 212 138 226 132 242 Z" fill="url(#hair)"/>
+  <!-- 眼睛 -->
+  <ellipse cx="196" cy="268" rx="17" ry="21" fill="#5a437a"/>
+  <ellipse cx="284" cy="268" rx="17" ry="21" fill="#5a437a"/>
+  <circle cx="202" cy="259" r="6" fill="#ffffff"/>
+  <circle cx="290" cy="259" r="6" fill="#ffffff"/>
+  <circle cx="189" cy="278" r="3" fill="#ffffff" opacity=".8"/>
+  <circle cx="277" cy="278" r="3" fill="#ffffff" opacity=".8"/>
+  <!-- 腮红 -->
+  <ellipse cx="164" cy="302" rx="18" ry="10" fill="#ffb3cf" opacity=".75"/>
+  <ellipse cx="316" cy="302" rx="18" ry="10" fill="#ffb3cf" opacity=".75"/>
+  <!-- 嘴巴 -->
+  <path d="M226 304 q8 10 14 3 q6 7 14 -3" fill="none" stroke="#e2608f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- 樱花发饰 -->
+  <g transform="translate(322 158) rotate(15)">
+    <path d="M0 -14 C6 -22 16 -18 12 -8 C22 -12 26 0 16 4 C24 10 16 20 8 12 C8 22 -4 24 -6 14 C-14 20 -22 10 -14 4 C-24 0 -18 -12 -8 -8 C-10 -18 2 -22 0 -14 Z" fill="url(#petal)"/>
+    <circle cx="1" cy="3" r="4.2" fill="#ffffff"/>
+  </g>
+  <!-- 星光 -->
+  <path d="M96 122 l5 12 12 5 -12 5 -5 12 -5 -12 -12 -5 12 -5 z" fill="#ffffff" opacity=".9"/>
+  <path d="M392 332 l4 9 9 4 -9 4 -4 9 -4 -9 -9 -4 9 -4 z" fill="#ffffff" opacity=".85"/>
+  <circle cx="392" cy="122" r="7" fill="#ffd166"/>
+  <circle cx="92" cy="346" r="6" fill="#b79bff"/>
+  <path d="M120 220 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3 z" fill="#ffffff" opacity=".8"/>
+</svg>

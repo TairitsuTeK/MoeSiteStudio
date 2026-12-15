@@ -1,0 +1,104 @@
+{
+  "formatVersion": 1,
+  "id": "",
+  "name": "",
+  "createdAt": "",
+  "updatedAt": "",
+  "settings": {
+    "siteTitle": "薄荷汽水铺",
+    "siteDescription": "一家只存在于夏天的小小汽水铺。",
+    "footerText": "© {year} {siteTitle} · 欢迎来玩 🍀",
+    "decorations": "petals",
+    "theme": {
+      "preset": "mint",
+      "mode": "light",
+      "primary": "#1fb8a6",
+      "accent": "#ffb703",
+      "background": "#f0fbf8",
+      "surface": "#ffffff",
+      "text": "#1f3d3a",
+      "muted": "#5e807b",
+      "font": "modern"
+    }
+  },
+  "pages": [
+    {
+      "id": "pg_home",
+      "title": "首页",
+      "slug": "index",
+      "isHome": true,
+      "blocks": [
+        {
+          "id": "blk_1",
+          "type": "heading",
+          "props": { "text": "薄荷汽水铺 🍀", "level": 1, "align": "center", "color": "", "anchor": "" }
+        },
+        {
+          "id": "blk_2",
+          "type": "paragraph",
+          "props": { "text": "一家只存在于夏天的小小汽水铺。\n这里有凉丝丝的气泡、慢吞吞的午后，还有一点点好运。", "size": "lg", "align": "center", "color": "" }
+        },
+        {
+          "id": "blk_3",
+          "type": "image",
+          "props": { "src": "assets/mint-banner.svg", "alt": "薄荷汽水铺的夏日横幅", "caption": "夏日限定 · 薄荷苏打", "width": "full", "radius": 24, "align": "center" }
+        },
+        {
+          "id": "blk_4",
+          "type": "button",
+          "props": { "label": "看看菜单", "href": "#menu", "style": "primary", "align": "center", "newTab": false }
+        },
+        {
+          "id": "blk_5",
+          "type": "button",
+          "props": { "label": "找到我们", "href": "#find-us", "style": "soft", "align": "center", "newTab": false }
+        },
+        {
+          "id": "blk_6",
+          "type": "divider",
+          "props": { "style": "dashed", "color": "", "width": "medium" }
+        },
+        {
+          "id": "blk_7",
+          "type": "heading",
+          "props": { "text": "招牌推荐", "level": 2, "align": "left", "color": "", "anchor": "menu" }
+        },
+        {
+          "id": "blk_8",
+          "type": "card",
+          "props": { "title": "薄荷苏打 ¥12", "text": "自制冷萃薄荷糖浆 + 气泡水，\n喝一口就像跳进凉凉的泳池。", "image": "assets/mint-drink.svg", "linkLabel": "", "href": "", "layout": "horizontal", "accent": true }
+        },
+        {
+          "id": "blk_9",
+          "type": "card",
+          "props": { "title": "柠檬冰沙 ¥15", "text": "整颗柠檬打碎，酸酸甜甜，\n夏天续命必备。", "image": "assets/mint-lemon.svg", "linkLabel": "", "href": "", "layout": "horizontal", "accent": false }
+        },
+        {
+          "id": "blk_10",
+          "type": "divider",
+          "props": { "style": "dotted", "color": "", "width": "small" }
+        },
+        {
+          "id": "blk_11",
+          "type": "heading",
+          "props": { "text": "在哪里找到我们", "level": 2, "align": "left", "color": "", "anchor": "find-us" }
+        },
+        {
+          "id": "blk_12",
+          "type": "paragraph",
+          "props": { "text": "📍 地点：海边小路 77 号（只在 6–8 月营业）\n🕐 时间：每天 13:00 – 日落\n💌 联系：hello@example.com", "size": "md", "align": "left", "color": "" }
+        },
+        {
+          "id": "blk_13",
+          "type": "card",
+          "props": { "title": "来店里坐坐吧", "text": "门口的薄荷盆栽是暗号，\n推门进来就有位置。", "image": "", "linkLabel": "发邮件预约", "href": "mailto:hello@example.com", "layout": "vertical", "accent": true }
+        },
+        {
+          "id": "blk_14",
+          "type": "button",
+          "props": { "label": "写信给店主", "href": "mailto:hello@example.com", "style": "primary", "align": "center", "newTab": false }
+        }
+      ]
+    }
+  ]
+}

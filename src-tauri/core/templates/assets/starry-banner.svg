@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 560" role="img" aria-label="星夜插画横幅">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#120d33"/>
+      <stop offset="0.55" stop-color="#2c1f6b"/>
+      <stop offset="1" stop-color="#7a48b8"/>
+    </linearGradient>
+    <radialGradient id="moonGlow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#fff3c4" stop-opacity=".75"/>
+      <stop offset="1" stop-color="#fff3c4" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="hillA" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4a3596"/>
+      <stop offset="1" stop-color="#2a1d63"/>
+    </linearGradient>
+    <linearGradient id="hillB" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#221856"/>
+      <stop offset="1" stop-color="#140e3a"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="560" fill="url(#sky)"/>
+  <!-- 月亮与光晕 -->
+  <circle cx="980" cy="170" r="190" fill="url(#moonGlow)"/>
+  <circle cx="980" cy="170" r="78" fill="#fff3c4"/>
+  <circle cx="1008" cy="150" r="66" fill="#2c1f6b"/>
+  <!-- 星星 -->
+  <g fill="#ffffff">
+    <circle cx="120" cy="86" r="3"/><circle cx="220" cy="150" r="2.2"/><circle cx="330" cy="70" r="3.4"/>
+    <circle cx="450" cy="130" r="2"/><circle cx="560" cy="60" r="3"/><circle cx="690" cy="122" r="2.4"/>
+    <circle cx="790" cy="66" r="3"/><circle cx="1140" cy="90" r="3.2"/><circle cx="1210" cy="190" r="2.2"/>
+    <circle cx="1040" cy="300" r="2.4"/><circle cx="160" cy="250" r="2.6"/><circle cx="400" cy="230" r="2"/>
+    <circle cx="620" cy="210" r="2.6"/><circle cx="860" cy="260" r="2"/>
+  </g>
+  <!-- 闪烁的四角星 -->
+  <g fill="#ffe9a8">
+    <path d="M180 150 l7 16 16 7 -16 7 -7 16 -7 -16 -16 -7 16 -7 z"/>
+    <path d="M520 150 l5 12 12 5 -12 5 -5 12 -5 -12 -12 -5 12 -5 z" fill="#ffc2ec"/>
+    <path d="M740 180 l6 14 14 6 -14 6 -6 14 -6 -14 -14 -6 14 -6 z"/>
+    <path d="M1120 250 l5 12 12 5 -12 5 -5 12 -5 -12 -12 -5 12 -5 z" fill="#ffc2ec"/>
+    <path d="M300 290 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4 z" fill="#bfe0ff"/>
+    <path d="M900 84 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4 z" fill="#bfe0ff"/>
+  </g>
+  <!-- 流星 -->
+  <path d="M60 40 L210 96" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity=".55"/>
+  <path d="M1080 40 L1180 88" stroke="#ffc2ec" stroke-width="3" stroke-linecap="round" opacity=".6"/>
+  <!-- 山丘 -->
+  <path d="M0 430 C180 360 320 380 480 420 C660 466 760 380 940 400 C1090 416 1200 392 1280 420 L1280 560 L0 560 Z" fill="url(#hillA)"/>
+  <path d="M0 480 C200 430 380 470 560 492 C760 516 900 452 1080 470 C1170 478 1230 490 1280 500 L1280 560 L0 560 Z" fill="url(#hillB)"/>
+  <!-- 山丘上的小兔子剪影 -->
+  <g transform="translate(700 372)" fill="#140e3a">
+    <ellipse cx="0" cy="0" rx="30" ry="26"/>
+    <ellipse cx="-14" cy="-36" rx="7" ry="22" transform="rotate(-12 -14 -36)"/>
+    <ellipse cx="12" cy="-38" rx="7" ry="22" transform="rotate(10 12 -38)"/>
+    <circle cx="-22" cy="10" r="12"/>
+  </g>
+  <!-- 前景草叶剪影 -->
+  <g stroke="#0f0a2e" stroke-width="5" stroke-linecap="round" opacity=".9">
+    <path d="M90 560 q10 -50 30 -70"/><path d="M120 560 q-6 -40 8 -64"/>
+    <path d="M1120 560 q-8 -44 -26 -66"/><path d="M1152 560 q8 -40 -6 -62"/>
+  </g>
+</svg>

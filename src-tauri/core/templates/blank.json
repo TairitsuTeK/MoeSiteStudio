@@ -1,0 +1,37 @@
+{
+  "formatVersion": 1,
+  "id": "",
+  "name": "",
+  "createdAt": "",
+  "updatedAt": "",
+  "settings": {
+    "siteTitle": "我的小站",
+    "siteDescription": "",
+    "footerText": "© {year} {siteTitle} · 用 ♡ 制作",
+    "decorations": "none",
+    "showHeader": false,
+    "showFooter": false,
+    "customCss": "",
+    "customJs": "",
+    "theme": {
+      "preset": "aqua",
+      "mode": "light",
+      "primary": "#4fb8dc",
+      "accent": "#6f8cff",
+      "background": "#ffffff",
+      "surface": "#ffffff",
+      "text": "#1f4252",
+      "muted": "#6c93a4",
+      "font": "rounded"
+    }
+  },
+  "pages": [
+    {
+      "id": "pg_home",
+      "title": "首页",
+      "slug": "index",
+      "isHome": true,
+      "blocks": []
+    }
+  ]
+}

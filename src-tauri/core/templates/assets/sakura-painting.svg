@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-label="画画的插画">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffe6f2"/>
+      <stop offset="1" stop-color="#e6dcff"/>
+    </linearGradient>
+    <linearGradient id="canvas" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#fff1f8"/>
+    </linearGradient>
+    <linearGradient id="heart" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff8fb8"/>
+      <stop offset="1" stop-color="#b388ff"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" fill="url(#bg)"/>
+  <circle cx="540" cy="70" r="90" fill="#ffffff" opacity=".35"/>
+  <circle cx="90" cy="310" r="110" fill="#ffffff" opacity=".25"/>
+  <!-- 画架 -->
+  <path d="M320 60 L250 330 M320 60 L390 330 M320 84 L320 250" stroke="#d9a8c4" stroke-width="10" stroke-linecap="round"/>
+  <!-- 画布 -->
+  <rect x="210" y="44" width="220" height="180" rx="18" fill="url(#canvas)" stroke="#ffc2dd" stroke-width="8"/>
+  <!-- 画布上的爱心与云 -->
+  <path d="M320 172 c-34 -22 -52 -40 -52 -58 a26 26 0 0 1 48 -12 a26 26 0 0 1 48 12 c0 18 -18 36 -52 58 z" fill="url(#heart)" opacity=".92" transform="translate(0 -8)"/>
+  <circle cx="260" cy="86" r="12" fill="#ffe08a"/>
+  <path d="M352 96 q10 -14 22 0 q14 -10 24 2 q8 8 -6 12 h-44 q-12 -6 4 -14 z" fill="#cfe3ff"/>
+  <!-- 调色盘 -->
+  <g transform="translate(478 232) rotate(-12)">
+    <ellipse cx="0" cy="0" rx="92" ry="64" fill="#fff7fb" stroke="#ffc2dd" stroke-width="7"/>
+    <circle cx="-52" cy="-18" r="12" fill="#ff8fb8"/>
+    <circle cx="-18" cy="-34" r="12" fill="#ffd166"/>
+    <circle cx="22" cy="-32" r="12" fill="#8fd8ff"/>
+    <circle cx="54" cy="-14" r="12" fill="#b388ff"/>
+    <circle cx="-42" cy="22" r="12" fill="#8fe3c0"/>
+    <ellipse cx="10" cy="22" rx="22" ry="15" fill="#ffe3f1"/>
+  </g>
+  <!-- 画笔 -->
+  <g transform="translate(112 224) rotate(32)">
+    <rect x="-10" y="-96" width="20" height="120" rx="8" fill="#ffb86b"/>
+    <rect x="-10" y="-116" width="20" height="26" rx="6" fill="#ffd9a8"/>
+    <path d="M-10 -116 q10 -34 20 0 z" fill="#ff7eb3"/>
+  </g>
+  <!-- 星星 -->
+  <path d="M132 104 l6 14 14 6 -14 6 -6 14 -6 -14 -14 -6 14 -6 z" fill="#ffffff" opacity=".9"/>
+  <path d="M560 128 l5 11 11 5 -11 5 -5 11 -5 -11 -11 -5 11 -5 z" fill="#ffd166" opacity=".9"/>
+  <path d="M180 300 l4 9 9 4 -9 4 -4 9 -4 -9 -9 -4 9 -4 z" fill="#b388ff" opacity=".7"/>
+  <circle cx="600" cy="300" r="8" fill="#ff8fb8" opacity=".7"/>
+</svg>

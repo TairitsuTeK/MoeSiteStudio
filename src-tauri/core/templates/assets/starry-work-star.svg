@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-label="星屑采集器插画">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#241a52"/>
+      <stop offset="1" stop-color="#5a3fa8"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" fill="url(#bg)"/>
+  <!-- 像素格背景 -->
+  <g fill="#ffffff" opacity=".08">
+    <rect x="40" y="40" width="28" height="28"/><rect x="96" y="96" width="28" height="28"/><rect x="520" y="60" width="28" height="28"/>
+    <rect x="548" y="248" width="28" height="28"/><rect x="236" y="300" width="28" height="28"/><rect x="68" y="268" width="28" height="28"/>
+  </g>
+  <!-- 像素星星（大） -->
+  <g transform="translate(320 176)">
+    <g fill="#ffd166">
+      <rect x="-16" y="-116" width="32" height="32" rx="4"/>
+      <rect x="-32" y="-84" width="64" height="32" rx="4"/>
+      <rect x="-96" y="-52" width="192" height="32" rx="4"/>
+      <rect x="-64" y="-20" width="128" height="32" rx="4"/>
+      <rect x="-48" y="12" width="96" height="32" rx="4"/>
+      <rect x="-80" y="44" width="48" height="40" rx="4"/>
+      <rect x="32" y="44" width="48" height="40" rx="4"/>
+      <rect x="-96" y="84" width="32" height="32" rx="4" fill="#ffb84d"/>
+      <rect x="64" y="84" width="32" height="32" rx="4" fill="#ffb84d"/>
+    </g>
+    <!-- 高光 -->
+    <rect x="-16" y="-116" width="12" height="12" fill="#fff3c4"/>
+    <rect x="-32" y="-84" width="10" height="10" fill="#fff3c4"/>
+    <!-- 眼睛 -->
+    <rect x="-38" y="-32" width="20" height="26" rx="4" fill="#3a2d86"/>
+    <rect x="18" y="-32" width="20" height="26" rx="4" fill="#3a2d86"/>
+    <rect x="-32" y="-32" width="8" height="8" fill="#ffffff"/>
+    <rect x="24" y="-32" width="8" height="8" fill="#ffffff"/>
+    <!-- 腮红 -->
+    <rect x="-60" y="2" width="20" height="10" rx="3" fill="#ff9ecf" opacity=".85"/>
+    <rect x="40" y="2" width="20" height="10" rx="3" fill="#ff9ecf" opacity=".85"/>
+    <!-- 嘴巴 -->
+    <rect x="-8" y="6" width="16" height="8" rx="3" fill="#3a2d86"/>
+  </g>
+  <!-- 像素小星与爱心 -->
+  <g fill="#ffc2ec">
+    <rect x="88" y="72" width="12" height="12"/><rect x="76" y="84" width="12" height="12"/>
+    <rect x="88" y="84" width="12" height="12"/><rect x="100" y="84" width="12" height="12"/>
+    <rect x="88" y="96" width="12" height="12"/><rect x="88" y="108" width="12" height="12"/>
+  </g>
+  <g fill="#8fd8ff">
+    <rect x="520" y="150" width="10" height="10"/><rect x="530" y="160" width="10" height="10"/>
+    <rect x="540" y="150" width="10" height="10"/><rect x="530" y="170" width="10" height="10"/>
+    <rect x="530" y="180" width="10" height="10"/>
+  </g>
+  <g fill="#ffffff">
+    <rect x="60" y="180" width="8" height="8" opacity=".9"/><rect x="560" y="110" width="8" height="8" opacity=".8"/>
+    <rect x="140" y="300" width="8" height="8" opacity=".7"/><rect x="480" y="310" width="8" height="8" opacity=".7"/>
+  </g>
+</svg>

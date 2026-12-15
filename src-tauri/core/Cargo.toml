@@ -1,0 +1,18 @@
+[package]
+name = "moesite-core"
+version = "0.1.0"
+description = "萌站工坊核心逻辑：数据模型、校验、内置模板、静态渲染、导出与本地预览服务"
+edition = "2021"
+rust-version = "1.77"
+
+[lib]
+name = "moesite_core"
+# rlib：给旧的 Tauri 壳 / 测试使用；cdylib：导出 DLL 给 .NET (WPF) 前端通过 P/Invoke 调用
+crate-type = ["rlib", "cdylib"]
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+uuid = { version = "1", features = ["v4"] }
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+tiny_http = "0.12"

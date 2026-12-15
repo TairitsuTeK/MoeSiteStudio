@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-label="薄荷苏打插画">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#c9f8ee"/>
+      <stop offset="1" stop-color="#ffe9a8"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#49c7b4"/>
+    </linearGradient>
+    <linearGradient id="lemon" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff3a8"/>
+      <stop offset="1" stop-color="#ffb703"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" fill="url(#bg)"/>
+  <circle cx="560" cy="60" r="80" fill="#ffffff" opacity=".4"/>
+  <circle cx="70" cy="320" r="96" fill="#ffffff" opacity=".3"/>
+  <!-- 高纤杯 -->
+  <g transform="translate(300 192)">
+    <path d="M-80 -118 L80 -118 L62 122 Q60 138 44 138 L-44 138 Q-60 138 -62 122 Z" fill="url(#glass)" opacity=".95"/>
+    <path d="M-75 -80 L75 -80 L62 122 Q60 138 44 138 L-44 138 Q-60 138 -62 122 Z" fill="#2fc8b8" opacity=".5"/>
+    <!-- 冰块 -->
+    <rect x="-44" y="-64" width="42" height="42" rx="10" fill="#ffffff" opacity=".75" transform="rotate(-12 -23 -43)"/>
+    <rect x="8" y="-54" width="38" height="38" rx="10" fill="#ffffff" opacity=".65" transform="rotate(10 27 -35)"/>
+    <!-- 气泡 -->
+    <g fill="#ffffff">
+      <circle cx="-22" cy="34" r="8" opacity=".8"/><circle cx="26" cy="58" r="6" opacity=".8"/>
+      <circle cx="-4" cy="94" r="7" opacity=".7"/><circle cx="30" cy="8" r="5" opacity=".8"/>
+      <circle cx="-34" cy="76" r="5" opacity=".75"/>
+    </g>
+    <!-- 吸管 -->
+    <path d="M34 -118 L70 -190 L92 -190" fill="none" stroke="#ff8fb8" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    <ellipse cx="0" cy="-118" rx="80" ry="15" fill="#ffffff" opacity=".9"/>
+  </g>
+  <!-- 柠檬片 -->
+  <g transform="translate(470 250)">
+    <circle r="62" fill="url(#lemon)"/>
+    <circle r="48" fill="#fff6cf"/>
+    <g stroke="#ffb703" stroke-width="8" stroke-linecap="round">
+      <path d="M0 -40 V-6 M0 40 V6 M-40 0 H-6 M40 0 H6"/>
+      <path d="M-28 -28 L-6 -6 M28 28 L6 6 M28 -28 L6 -6 M-28 28 L-6 6"/>
+    </g>
+  </g>
+  <!-- 薄荷叶 -->
+  <g transform="translate(124 250)">
+    <path d="M0 34 q-30 -38 -8 -68 q28 22 8 68 z" fill="#1f9e8c"/>
+    <path d="M8 34 q10 -48 42 -54 q4 36 -42 54 z" fill="#2fc8b8"/>
+    <path d="M-8 34 q-30 -8 -40 -34 q30 -6 40 34 z" fill="#7fe3d2"/>
+  </g>
+  <!-- 星星 -->
+  <path d="M500 96 l6 14 14 6 -14 6 -6 14 -6 -14 -14 -6 14 -6 z" fill="#ffffff" opacity=".95"/>
+  <path d="M140 110 l5 12 12 5 -12 5 -5 12 -5 -12 -12 -5 12 -5 z" fill="#ffd166"/>
+  <circle cx="220" cy="70" r="6" fill="#ffffff" opacity=".85"/>
+  <circle cx="566" cy="170" r="6" fill="#ffb703" opacity=".8"/>
+</svg>
