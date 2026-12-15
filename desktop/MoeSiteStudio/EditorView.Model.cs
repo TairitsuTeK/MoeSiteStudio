@@ -21,13 +21,20 @@ public partial class EditorView
         new("links", "链接组", "一排链接按钮", "↗", "#4f46e5", "#e6e6ff"),
         new("gallery", "相册", "图片网格", "▦", "#0f766e", "#d7f4ee"),
         new("spacer", "间距", "竖直留白", "↕", "#64748b", "#e8eef4"),
-        new("html", "自定义 HTML", "任意 HTML / CSS / JS 片段", "</>", "#475569", "#e2e8f0"),
+        new("html", "自定义HTML", "任意 HTML / CSS / JS 片段", "</>", "#475569", "#e2e8f0"),
     };
 
     private static BlockMeta MetaOf(string type)
     {
         foreach (var m in Metas) if (m.Type == type) return m;
         return new BlockMeta(type ?? "?", type ?? "未知", "", "?", "#697386", "#eef2f6");
+    }
+
+    private static bool IsKnownBlockType(string type)
+    {
+        if (string.IsNullOrEmpty(type)) return false;
+        foreach (var m in Metas) if (m.Type == type) return true;
+        return false;
     }
 
     private JsonArray Pages => _project["pages"] as JsonArray;

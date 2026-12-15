@@ -98,7 +98,7 @@ public partial class EditorView
 
     private List<TabItem> TabsHtml(JsonObject p) => new()
     {
-        Tab("HTML 源码 · 代码编辑器",
+        Tab("HTML 源码",
             Ui.Field("原样输出到页面（不转义，支持任意 HTML / CSS / JS）", CodeField(J.S(p, "html"), CodeEditor.CodeLang.Html, t => PatchProp("html", t), 320),
                 "支持语法高亮与代码补全：Ctrl+空格 补全标签/属性，Ctrl+F 查找；<marquee>、<table>、<font>、<iframe>、<style>、<script> 都能直接写")),
     };

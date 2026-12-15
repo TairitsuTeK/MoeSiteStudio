@@ -108,7 +108,7 @@ public partial class EditorView
             "直接写 CSS：可以覆盖任何样式，做老式 / 像素风 / 现代玻璃拟态 / 动画等。支持语法高亮与补全（Ctrl+空格）、Ctrl+F 查找。"));
         _siteHost.Children.Add(Ui.Field("自定义 JS（追加到每个页面末尾）", CodeField(J.S(settings, "customJs"), CodeEditor.CodeLang.Js, t => PatchSetting("customJs", t), 150),
             "直接写 JavaScript：点击特效、打字机、时钟、雪花、彩蛋都可以。留空则不输出。支持代码补全。"));
-        var freeHint = Ui.Text("🧪 每个区块还可以设置自定义 class / 内联 style（双击组件 → 中间标签页「高级 · 自定义代码」），以及背景 / 圆角 / 内边距 / 边框 / 阴影等「外观 · 自由度」设置；配合这里的 CSS / JS 与「自定义 HTML」区块，几乎任何效果都能实现。", 10.5, Ui.BrFaint, wrap: true);
+        var freeHint = Ui.Text("每个区块还支持「外观」（背景 / 圆角 / 内边距 / 边框 / 阴影）与「高级 · 代码」（customClass / customStyle），配合这里的 CSS / JS 与「自定义HTML」区块可实现各种效果。", 10.5, Ui.BrFaint, wrap: true);
         freeHint.Margin = new Thickness(0, 2, 0, 6);
         _siteHost.Children.Add(freeHint);
     }

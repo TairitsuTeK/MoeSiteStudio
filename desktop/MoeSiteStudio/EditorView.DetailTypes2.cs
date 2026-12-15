@@ -25,7 +25,7 @@ public partial class EditorView
 
     private List<TabItem> TabsCode(JsonObject p) => new()
     {
-        Tab("代码 · 代码编辑器",
+        Tab("代码",
             Ui.Field("语言（仅用于标注，不执行）", Ui.Combo(J.S(p, "language", "html"),
                 new[] { ("html", "HTML"), ("css", "CSS"), ("js", "JavaScript"), ("text", "纯文本"), ("", "不标注") }, v => PatchProp("language", v))),
             Ui.Field("代码内容（自动转义，以纯代码形式显示）", CodeField(J.S(p, "code"), CodeLangOf(J.S(p, "language", "html")), t => PatchProp("code", t), 300),

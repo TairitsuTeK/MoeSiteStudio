@@ -43,7 +43,7 @@ public partial class EditorView
     {
         if (_rightTabHost == null) return;
         _rightTabHost.Children.Clear();
-        _rightTabHost.Children.Add(Ui.Seg(_rightMode, new[] { ("block", "🧩 组件基础"), ("site", "⚙ 站点设置") }, v =>
+        _rightTabHost.Children.Add(Ui.Seg(_rightMode, new[] { ("block", "🧩 组件"), ("site", "⚙ 站点") }, v =>
         {
             _rightMode = v;
             ApplyRightMode();
@@ -66,7 +66,7 @@ public partial class EditorView
         var block = BlockById(_blockId);
         if (block == null)
         {
-            var empty = Ui.Text("单击预览中或结构列表里的组件，这里会显示它的基础设置；双击组件可在中间打开详细设置标签页（内含代码编辑器）。", 12, Ui.BrMuted, wrap: true);
+            var empty = Ui.Text("单击组件查看基础设置；双击组件打开详细设置标签页。", 12, Ui.BrMuted, wrap: true);
             empty.Margin = new Thickness(0, 8, 0, 0);
             _basicHost.Children.Add(empty);
             return;
@@ -75,18 +75,15 @@ public partial class EditorView
         var meta = MetaOf(type);
         var p = PropsOf(block);
         var head = new DockPanel { Margin = new Thickness(0, 4, 0, 8) };
-        var title = Ui.Text($"🧩 {meta.Label} · 基础设置", 14, Ui.BrText, bold: true);
-        DockPanel.SetDock(title, Dock.Left);
-        head.Children.Add(title);
         var advanced = Ui.Btn("详细设置 ↗", true, () => OpenDetailTabFor(_blockId), small: true);
+        advanced.Margin = new Thickness(6, 0, 0, 0);
         DockPanel.SetDock(advanced, Dock.Right);
         head.Children.Add(advanced);
+        var title = Ui.Text($"🧩 {meta.Label}", 14, Ui.BrText, bold: true);
+        title.TextTrimming = TextTrimming.CharacterEllipsis;
+        head.Children.Add(title);
         _basicHost.Children.Add(head);
 
         AddBasicFields(type, p);
-
-        var tip = Ui.Text("提示：单击预览里的文字可直接修改；双击组件可打开详细设置标签页。", 10.5, Ui.BrFaint, wrap: true);
-        tip.Margin = new Thickness(0, 10, 0, 0);
-        _basicHost.Children.Add(tip);
     }
 }

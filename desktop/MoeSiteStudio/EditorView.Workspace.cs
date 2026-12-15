@@ -34,6 +34,8 @@ public partial class EditorView
         bar.Child = scroll;
         SetRow(bar, 1);
         root.Children.Add(bar);
+        AttachAddDrop(root);
+        AttachAddDrop(_previewPageHost);
         return root;
     }
 
@@ -48,12 +50,13 @@ public partial class EditorView
         grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
         var head = new DockPanel { Margin = new Thickness(16, 12, 12, 4) };
-        _detailTitle = Ui.Text("", 15, Ui.BrText, bold: true);
-        DockPanel.SetDock(_detailTitle, Dock.Left);
-        head.Children.Add(_detailTitle);
-        var hint = Ui.Text("修改实时生效 · 底部标签栏切换 / 中键关闭本标签页", 11, Ui.BrMuted);
+        var hint = Ui.Text("修改实时生效 · 中键关闭标签页", 11, Ui.BrMuted);
+        hint.Margin = new Thickness(8, 0, 0, 0);
         DockPanel.SetDock(hint, Dock.Right);
         head.Children.Add(hint);
+        _detailTitle = Ui.Text("", 15, Ui.BrText, bold: true);
+        _detailTitle.TextTrimming = TextTrimming.CharacterEllipsis;
+        head.Children.Add(_detailTitle);
         grid.Children.Add(head);
         _detailTabs = new TabControl { Padding = new Thickness(0), BorderThickness = new Thickness(0), Background = Brushes.Transparent, Margin = new Thickness(12, 4, 12, 10) };
         SetRow(_detailTabs, 1);

@@ -16,12 +16,26 @@ public partial class EditorView
             _blockId = _activeTab;
             PaintBlockListSelection();
             RebuildDetailTabs();
-            if (_rightMode == "block") RefreshBasicPanel();
+            // 中间已经是完整详细设置页，右侧自动切到站点设置，避免与基础设置重复显示
+            if (_rightMode != "site")
+            {
+                _rightMode = "site";
+                ApplyRightMode();
+            }
         }
-        else if (_webviewReady && _webview?.CoreWebView2 != null && !string.IsNullOrEmpty(_blockId))
+        else
         {
-            var esc = _blockId.Replace("\\", "\\\\").Replace("'", "\\'");
-            _ = _webview.CoreWebView2.ExecuteScriptAsync($"window.__wbSelect && window.__wbSelect('{esc}')");
+            if (_webviewReady && _webview?.CoreWebView2 != null && !string.IsNullOrEmpty(_blockId))
+            {
+                var esc = _blockId.Replace("\\", "\\\\").Replace("'", "\\'");
+                _ = _webview.CoreWebView2.ExecuteScriptAsync($"window.__wbSelect && window.__wbSelect('{esc}')");
+            }
+            if (!string.IsNullOrEmpty(_blockId) && _rightMode != "block")
+            {
+                _rightMode = "block";
+                ApplyRightMode();
+                RefreshBasicPanel();
+            }
         }
         RefreshWorkspaceTabs();
     }
@@ -40,7 +54,6 @@ public partial class EditorView
         _blockId = id;
         PaintBlockListSelection();
         SwitchWorkspace(id);
-        if (_rightMode == "block") RefreshBasicPanel();
     }
 
     private void CloseDetailTab(string id)

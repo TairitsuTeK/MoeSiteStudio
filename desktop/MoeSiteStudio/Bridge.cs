@@ -83,6 +83,33 @@ public static class Bridge
   window.__wbSelect = function (id) { flush(true); highlight(id || null); };
   window.__wbScrollY = function () { return window.scrollY || 0; };
 
+  // 从组件库直接拖到预览页面上：宿主在 DataObject 里放了一份 text/plain 标记「moesite-add:<区块类型>」
+  function hasPlainText(types) {
+    if (!types) return false;
+    for (var i = 0; i < types.length; i++) {
+      if (types[i] === 'text/plain' || types[i] === 'Text') return true;
+    }
+    return false;
+  }
+  document.addEventListener('dragover', function (ev) {
+    try {
+      if (hasPlainText(ev.dataTransfer && ev.dataTransfer.types)) {
+        ev.preventDefault();
+        if (ev.dataTransfer) ev.dataTransfer.dropEffect = 'copy';
+      }
+    } catch (e) {}
+  }, true);
+  document.addEventListener('drop', function (ev) {
+    try {
+      var raw = (ev.dataTransfer && ev.dataTransfer.getData('text/plain')) || '';
+      if (raw.indexOf('moesite-add:') === 0) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        send({ type: 'addblock', value: raw.substring(12) });
+      }
+    } catch (e) {}
+  }, true);
+
   document.addEventListener('click', function (ev) {
     var a = ev.target && ev.target.closest ? ev.target.closest('a') : null;
     if (a) ev.preventDefault();

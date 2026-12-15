@@ -85,7 +85,7 @@ public partial class EditorView
     private TabItem AdvancedTab(JsonObject block)
     {
         var p = PropsOf(block);
-        return Tab("高级 · 自定义代码",
+        return Tab("高级 · 代码",
             Ui.Field("自定义 CSS 类名（customClass）", TxtField(J.S(p, "customClass"), t => PatchProp("customClass", t)),
                 "会加到该区块的 <section class=\"…\"> 上，配合「站点设置 → 自定义 CSS」可以实现任意样式"),
             Ui.Field("自定义内联样式（customStyle）", CodeField(J.S(p, "customStyle"), CodeEditor.CodeLang.Css, t => PatchProp("customStyle", t), 140),
@@ -97,7 +97,7 @@ public partial class EditorView
     private TabItem AppearanceTab(JsonObject block)
     {
         var p = PropsOf(block);
-        return Tab("外观 · 自由度",
+        return Tab("外观",
             Ui.Field("背景（背景色 / 渐变，留空 = 透明）", TxtField(J.S(p, "boxBg"), t => PatchProp("boxBg", t.Trim())),
                 "例如：#eef8ff 或 linear-gradient(135deg,#4fb8dc,#6f8cff)"),
             Ui.Field("圆角大小", Ui.SliderRow(0, 64, J.I(p, "boxRadius", 0), "px", v => PatchProp("boxRadius", v))),

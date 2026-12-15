@@ -44,7 +44,7 @@ public partial class EditorView
         previewWrap.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         previewWrap.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
         var tipBorder = new Border { Background = Ui.BrPrimarySoft, CornerRadius = new CornerRadius(10), Padding = new Thickness(10, 5, 10, 5), Margin = new Thickness(0, 0, 0, 8) };
-        tipBorder.Child = Ui.Text("💡 预览即真实网页：单击文字可直接输入修改 · 单击组件可选中 · 双击组件在顶部打开标签页式详细设置 · 左侧组件可拖拽添加到结构列表", 11.5, Ui.BrPrimaryStrong, bold: true, wrap: true);
+        tipBorder.Child = Ui.Text("💡 单击文字直接修改 · 单击组件看右侧基础设置 · 双击组件在底部标签页打开详细设置 · 左侧组件可拖到结构列表或直接拖到页面上", 11.5, Ui.BrPrimaryStrong, bold: true, wrap: true);
         previewWrap.Children.Add(tipBorder);
 
         _webview = new WebView2 { DefaultBackgroundColor = System.Drawing.Color.White };
@@ -256,6 +256,17 @@ public partial class EditorView
             {
                 SelectBlock(id, true);
                 OpenDetailTabFor(id);
+            }
+        }
+        else if (type == "addblock")
+        {
+            // 从组件库直接拖到预览页面上：由编辑桥 JS 捕获 drop 后发来
+            var blockType = J.S(msg, "value");
+            Diag.Log("drop webview: " + blockType);
+            if (IsKnownBlockType(blockType))
+            {
+                var blocks = Blocks();
+                if (blocks != null) AddBlock(blockType, blocks.Count);
             }
         }
         else if (type == "text" || type == "text-cancel")

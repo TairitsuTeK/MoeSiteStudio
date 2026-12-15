@@ -35,15 +35,20 @@ public partial class EditorView
         left.Children.Add(_nameBox);
         grid.Children.Add(left);
 
-        var mid = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(14, 0, 0, 0) };
+        var mid = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(10, 0, 8, 0) };
         _pageTabsPanel = new StackPanel { Orientation = Orientation.Horizontal };
         mid.Children.Add(_pageTabsPanel);
         var addPage = Ui.Btn("＋ 页面", false, AddPage, small: true);
         addPage.Margin = new Thickness(4, 0, 0, 0);
         addPage.ToolTip = "新建一个页面（会自动出现在顶部导航里）";
         mid.Children.Add(addPage);
-        Grid.SetColumn(mid, 1);
-        grid.Children.Add(mid);
+        var midScroll = new ScrollViewer
+        {
+            Content = mid, HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, VerticalScrollBarVisibility = ScrollBarVisibility.Disabled,
+            VerticalAlignment = VerticalAlignment.Center, Focusable = false, ClipToBounds = true,
+        };
+        Grid.SetColumn(midScroll, 1);
+        grid.Children.Add(midScroll);
 
         var right = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
         _saveState = Ui.Text("", 11.5, Ui.BrOk, bold: true);
@@ -229,10 +234,13 @@ public partial class EditorView
     private UIElement BuildLibrary()
     {
         var sp = new StackPanel();
-        var head = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(2, 0, 0, 6) };
-        head.Children.Add(Ui.Text("🧩 组件库", 14.5, Ui.BrText, bold: true));
-        var hint = Ui.Text("单击添加，或拖拽到结构列表中的任意位置", 10.5, Ui.BrMuted);
+        var head = new DockPanel { Margin = new Thickness(2, 0, 0, 6) };
+        var headTitle = Ui.Text("🧩 组件库", 14.5, Ui.BrText, bold: true);
+        DockPanel.SetDock(headTitle, Dock.Left);
+        head.Children.Add(headTitle);
+        var hint = Ui.Text("单击添加 · 拖拽到结构或页面", 10.5, Ui.BrMuted);
         hint.Margin = new Thickness(8, 0, 0, 0);
+        hint.TextTrimming = TextTrimming.CharacterEllipsis;
         head.Children.Add(hint);
         sp.Children.Add(head);
         var wrap = new WrapPanel();
@@ -243,7 +251,9 @@ public partial class EditorView
 
     private Border BuildLibraryTile(BlockMeta meta)
     {
-        var row = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+        var row = new Grid { VerticalAlignment = VerticalAlignment.Center };
+        row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         row.Children.Add(new Border
         {
             Width = 26, Height = 26, CornerRadius = new CornerRadius(8), Background = Ui.HexBrush(meta.ToneBg, Ui.BrSoftBg),
@@ -255,47 +265,23 @@ public partial class EditorView
         });
         var lab = Ui.Text(meta.Label, 12, Ui.BrText, bold: true);
         lab.Margin = new Thickness(6, 0, 0, 0);
+        lab.TextTrimming = TextTrimming.CharacterEllipsis;
+        Grid.SetColumn(lab, 1);
         row.Children.Add(lab);
         var type = meta.Type;
         var tile = new Border
         {
             Width = 122, Margin = new Thickness(2, 0, 2, 5), Padding = new Thickness(6), CornerRadius = new CornerRadius(11),
             Background = Ui.BrPanelSoft, BorderBrush = Ui.BrBorder, BorderThickness = new Thickness(1), Cursor = Cursors.Hand,
-            Child = row, ToolTip = $"{meta.Label}：{meta.Hint}\n单击添加到选中区块之后，或按住拖到结构列表中的指定位置",
+            Child = row, ToolTip = $"{meta.Label}：{meta.Hint}\n单击添加到选中区块之后，或按住拖到结构列表 / 页面上",
         };
-        tile.MouseLeftButtonDown += (s, e) =>
+        // 记录按下位置与拖拽载荷；真正的拖拽由 EditorView 根部的 PreviewMouseMove 启动，
+        // 单击则由根部 PreviewMouseLeftButtonUp 处理（这样即使鼠标快速移出方块也不会丢失事件）。
+        tile.PreviewMouseLeftButtonDown += (s, e) =>
         {
             _dragStartPoint = e.GetPosition(this);
             _dragPayload = type;
             _dragTile = tile;
-            tile.CaptureMouse();
-            e.Handled = true;
-        };
-        tile.MouseMove += (s, e) =>
-        {
-            if (e.LeftButton != MouseButtonState.Pressed || !ReferenceEquals(_dragTile, tile) || !(_dragPayload is string t)) return;
-            var pos = e.GetPosition(this);
-            if (Math.Abs(pos.X - _dragStartPoint.X) < 6 && Math.Abs(pos.Y - _dragStartPoint.Y) < 6) return;
-            _dragPayload = null;
-            _dragTile = null;
-            tile.ReleaseMouseCapture();
-            try { DragDrop.DoDragDrop(tile, new DataObject("pwb/type", t), DragDropEffects.Copy); } catch { }
-        };
-        tile.MouseLeftButtonUp += (s, e) =>
-        {
-            var t = _dragPayload as string;
-            if (ReferenceEquals(_dragTile, tile))
-            {
-                _dragTile = null;
-                _dragPayload = null;
-                tile.ReleaseMouseCapture();
-            }
-            if (t != null) AddBlock(t, InsertIndexAfterSelection());
-            e.Handled = true;
-        };
-        tile.LostMouseCapture += (s, e) =>
-        {
-            if (ReferenceEquals(_dragTile, tile)) { _dragTile = null; _dragPayload = null; }
         };
         return tile;
     }
@@ -303,10 +289,13 @@ public partial class EditorView
     private UIElement BuildBlockList()
     {
         var dock = new DockPanel();
-        var head = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(2, 0, 0, 6) };
-        head.Children.Add(Ui.Text("📚 页面结构", 14.5, Ui.BrText, bold: true));
-        var hint = Ui.Text("拖拽排序 · 双击打开详细设置", 10.5, Ui.BrMuted);
+        var head = new DockPanel { Margin = new Thickness(2, 0, 0, 6) };
+        var headTitle = Ui.Text("📚 页面结构", 14.5, Ui.BrText, bold: true);
+        DockPanel.SetDock(headTitle, Dock.Left);
+        head.Children.Add(headTitle);
+        var hint = Ui.Text("拖拽排序 · 双击详细设置", 10.5, Ui.BrMuted);
         hint.Margin = new Thickness(8, 0, 0, 0);
+        hint.TextTrimming = TextTrimming.CharacterEllipsis;
         head.Children.Add(hint);
         DockPanel.SetDock(head, Dock.Top);
         dock.Children.Add(head);
@@ -344,7 +333,11 @@ public partial class EditorView
         e.Handled = true;
         if (e.Data.GetDataPresent("pwb/type"))
         {
-            if (e.Data.GetData("pwb/type") is string type) AddBlock(type, idx);
+            if (e.Data.GetData("pwb/type") is string type)
+            {
+                Diag.Log("drop blocklist: " + type + " idx=" + idx);
+                AddBlock(type, idx);
+            }
         }
         else if (e.Data.GetDataPresent("pwb/index"))
         {
@@ -474,6 +467,8 @@ public partial class EditorView
             _dragStartPoint = e.GetPosition(this);
             if (e.ClickCount == 2)
             {
+                _dragPayload = null;
+                _dragRow = null;
                 SelectBlock(id, false);
                 OpenDetailTabFor(id);
                 e.Handled = true;
@@ -481,33 +476,8 @@ public partial class EditorView
             }
             _dragPayload = rowIndex;
             _dragRow = row;
-            row.CaptureMouse();
             SelectBlock(id, false);
             e.Handled = true;
-        };
-        row.MouseMove += (s, e) =>
-        {
-            if (e.LeftButton != MouseButtonState.Pressed || !ReferenceEquals(_dragRow, row) || !(_dragPayload is int from)) return;
-            var pos = e.GetPosition(this);
-            if (Math.Abs(pos.X - _dragStartPoint.X) < 7 && Math.Abs(pos.Y - _dragStartPoint.Y) < 7) return;
-            _dragPayload = null;
-            _dragRow = null;
-            row.ReleaseMouseCapture();
-            try { DragDrop.DoDragDrop(row, new DataObject("pwb/index", from), DragDropEffects.Move); } catch { }
-        };
-        row.MouseLeftButtonUp += (s, e) =>
-        {
-            if (ReferenceEquals(_dragRow, row))
-            {
-                _dragRow = null;
-                _dragPayload = null;
-                row.ReleaseMouseCapture();
-            }
-            e.Handled = true;
-        };
-        row.LostMouseCapture += (s, e) =>
-        {
-            if (ReferenceEquals(_dragRow, row)) { _dragRow = null; _dragPayload = null; }
         };
         return row;
     }

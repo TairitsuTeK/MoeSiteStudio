@@ -100,6 +100,11 @@ public partial class EditorView : Grid
         var body = BuildBody();
         SetRow(body, 1);
         Children.Add(body);
+        PreviewMouseMove += OnRootPreviewMouseMove;
+        PreviewMouseLeftButtonUp += OnRootPreviewMouseLeftButtonUp;
+        AllowDrop = true;
+        DragOver += OnRootDragOver;
+        Drop += OnRootDrop;
 
         _previewTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(320) };
         _previewTimer.Tick += async (s, e) => { _previewTimer.Stop(); await SyncPreviewAsync(true); };
