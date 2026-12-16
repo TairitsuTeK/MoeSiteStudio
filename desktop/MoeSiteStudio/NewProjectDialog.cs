@@ -8,8 +8,8 @@ using Microsoft.Win32;
 
 namespace MoeSiteStudio;
 
-/// <summary>新建项目对话框：项目名称 + 模板（2×2 卡片）+ 保存位置。</summary>
-public class NewProjectDialog : Window
+/// <summary>新建项目对话框：项目名称 + 模板（2×2 卡片）+ 保存位置（现代化无边框圆角弹窗）。</summary>
+public class NewProjectDialog : ModernWindow
 {
     private readonly JsonArray _templates;
     private string _templateId = "aqua";
@@ -22,17 +22,8 @@ public class NewProjectDialog : Window
     public JsonObject ResultProject { get; private set; }
 
     public NewProjectDialog(MainWindow win, string templateId)
+        : base(win, L.T("新建项目"), 820, 670)
     {
-        Title = L.T("新建项目");
-        Owner = win;
-        Width = 780;
-        Height = 620;
-        WindowStartupLocation = WindowStartupLocation.CenterOwner;
-        ResizeMode = ResizeMode.NoResize;
-        Background = Ui.BrBg;
-        FontFamily = win.FontFamily;
-        FontSize = 13.5;
-
         JsonArray templates = null;
         try { templates = Core.Call("templates.list", null) as JsonArray; } catch { }
         _templates = templates ?? new JsonArray();
@@ -57,12 +48,10 @@ public class NewProjectDialog : Window
             }
         }
 
-        var root = new DockPanel { Margin = new Thickness(22, 16, 22, 16), LastChildFill = true };
+        var root = new DockPanel { Margin = new Thickness(20, 4, 20, 14), LastChildFill = true };
 
-        var head = new StackPanel { Margin = new Thickness(0, 0, 0, 12) };
-        head.Children.Add(Ui.Text("✦ 新建项目", 21, Ui.BrText, bold: true));
+        var head = new StackPanel { Margin = new Thickness(0, 0, 0, 10) };
         var headSub = Ui.Text("起个名字、选个模板、挑个保存位置，就可以开始搭建了（所有文件都会保存在本地文件夹里）", 12.5, Ui.BrMuted, wrap: true);
-        headSub.Margin = new Thickness(0, 4, 0, 0);
         head.Children.Add(headSub);
         DockPanel.SetDock(head, Dock.Top);
         root.Children.Add(head);
@@ -102,7 +91,7 @@ public class NewProjectDialog : Window
 
         root.Children.Add(new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, Content = body });
 
-        Content = root;
+        Body = root;
         Loaded += (s, e) => { _nameBox.Focus(); _nameBox.SelectAll(); };
     }
 
@@ -135,7 +124,7 @@ public class NewProjectDialog : Window
             var box = new Border
             {
                 BorderThickness = new Thickness(1.5), CornerRadius = new CornerRadius(14), Padding = new Thickness(7), Margin = new Thickness(4),
-                Background = Brushes.White, BorderBrush = Ui.BrBorder, Cursor = Cursors.Hand, Child = row,
+                Background = Ui.BrPanel, BorderBrush = Ui.BrBorder, Cursor = Cursors.Hand, Child = row,
             };
             box.MouseLeftButtonUp += (s, e) => { _templateId = id; PaintOptions(); };
             _optionBoxes.Add((box, id));
@@ -151,7 +140,7 @@ public class NewProjectDialog : Window
         {
             var on = id == _templateId;
             box.BorderBrush = on ? Ui.BrPrimary : Ui.BrBorder;
-            box.Background = on ? Ui.BrPrimarySoft : Brushes.White;
+            box.Background = on ? Ui.BrPrimarySoft : Ui.BrPanel;
         }
     }
 

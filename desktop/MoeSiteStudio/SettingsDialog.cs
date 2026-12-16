@@ -9,11 +9,10 @@ public static class SettingsDialog
 {
     public static void Show(Window owner)
     {
-        var dlg = Dlg.MakeWindow(owner, L.T("编辑器设置"), 480, 510);
-        var root = new StackPanel { Margin = new Thickness(20) };
-        root.Children.Add(Ui.Text("编辑器设置（仅保存在本机，不影响导出网站）", 13.5, Ui.BrText, bold: true));
-        var tip = Ui.Text("调整界面字号 / 代码字号 / 语言会重新加载当前界面，但不会丢失未保存的修改。", 11, Ui.BrMuted, wrap: true);
-        tip.Margin = new Thickness(0, 4, 0, 12);
+        var dlg = Dlg.MakeWindow(owner, L.T("编辑器设置"), 500, 560);
+        var root = new StackPanel { Margin = new Thickness(20, 6, 20, 18) };
+        var tip = Ui.Text("以下设置仅保存在本机，不影响导出网站。调整界面字号 / 代码字号 / 语言会重新加载当前界面，但不会丢失未保存的修改。", 11.5, Ui.BrMuted, wrap: true);
+        tip.Margin = new Thickness(0, 2, 0, 12);
         root.Children.Add(tip);
 
         bool dark = Prefs.Dark;
@@ -62,7 +61,7 @@ public static class SettingsDialog
         };
         row.Children.Add(ok);
         root.Children.Add(row);
-        dlg.Content = root;
+        dlg.Body = root;
         dlg.ShowDialog();
     }
 }

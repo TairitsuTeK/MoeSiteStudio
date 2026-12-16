@@ -35,6 +35,8 @@ public partial class MainWindow : Window
         ResizeMode = ResizeMode.CanResize;
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
         Background = Ui.BrBg;
+        // AllowsTransparency 必须为 false：这样窗口才是标准 DWM 窗口，Windows 11 的打开 / 关闭 / 最小化 / 最大化原生动画才能生效
+        AllowsTransparency = false;
         FontFamily = new FontFamily("Microsoft YaHei UI, Segoe UI, sans-serif");
         FontSize = 13.5 * Ui.FontScale;
         try { Icon = BitmapFrame.Create(new Uri("pack://application:,,,/Assets/app.ico", UriKind.Absolute)); } catch { }

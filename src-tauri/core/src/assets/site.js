@@ -446,7 +446,10 @@
 
   function fxSetOwnText(el, text) {
     var t = fxOwnTarget(el);
-    if (t) t.textContent = text == null ? '' : String(text);
+    if (t) {
+      t.__fxTypeOrig = null;
+      t.textContent = text == null ? '' : String(text);
+    }
   }
 
   function fxRetype(el, speed) {

@@ -10,7 +10,8 @@ public partial class MainWindow
 {
     private Border BuildTitleBar()
     {
-        var bar = new Border { Background = Ui.BrBg, BorderThickness = new Thickness(0) };
+        // 标题栏与下方内容使用同一背景色且不画分隔线，无缝融合
+        var bar = new Border { Background = Brushes.Transparent, BorderThickness = new Thickness(0) };
         var grid = new Grid();
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });

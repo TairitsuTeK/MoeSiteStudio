@@ -23,14 +23,15 @@ public partial class LandingView : Grid
         var grad = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(1, 1) };
         if (Ui.IsDark)
         {
-            grad.GradientStops.Add(new GradientStop(Color.FromRgb(0x10, 0x1C, 0x26), 0));
+            // 首个渐变色与标题栏 / 窗口背景一致，避免顶部出现色差分界
+            grad.GradientStops.Add(new GradientStop(Ui.ColBg, 0));
             grad.GradientStops.Add(new GradientStop(Color.FromRgb(0x14, 0x23, 0x2E), 0.5));
             grad.GradientStops.Add(new GradientStop(Color.FromRgb(0x17, 0x29, 0x3A), 1));
         }
         else
         {
-            grad.GradientStops.Add(new GradientStop(Color.FromRgb(0xE1, 0xF5, 0xFC), 0));
-            grad.GradientStops.Add(new GradientStop(Color.FromRgb(0xF2, 0xFA, 0xFE), 0.5));
+            grad.GradientStops.Add(new GradientStop(Ui.ColBg, 0));
+            grad.GradientStops.Add(new GradientStop(Color.FromRgb(0xEF, 0xF9, 0xFE), 0.45));
             grad.GradientStops.Add(new GradientStop(Color.FromRgb(0xE3, 0xEE, 0xFF), 1));
         }
         Background = grad;
@@ -483,7 +484,7 @@ public partial class LandingView : Grid
         }
         catch (Exception ex)
         {
-            MessageBox.Show(_win, $"打开项目失败：{ex.Message}", "萌站工坊", MessageBoxButton.OK, MessageBoxImage.Warning);
+            Dlg.Warn(_win, $"打开项目失败：{ex.Message}");
         }
     }
 }

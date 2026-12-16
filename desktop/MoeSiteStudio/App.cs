@@ -14,7 +14,8 @@ public static class Program
         catch (Exception ex)
         {
             Diag.Log("startup fatal: " + ex);
-            MessageBox.Show("启动失败：" + ex.Message + "\n\n详细信息已写入日志。", "萌站工坊", MessageBoxButton.OK, MessageBoxImage.Error);
+            try { Dlg.Warn(null, "启动失败：" + ex.Message + "\n\n详细信息已写入日志。", "萌站工坊"); }
+            catch { MessageBox.Show("启动失败：" + ex.Message + "\n\n详细信息已写入日志。", "萌站工坊", MessageBoxButton.OK, MessageBoxImage.Error); }
         }
     }
 
@@ -35,7 +36,10 @@ public static class Program
             if (key == lastErrKey) errRepeat++;
             else { lastErrKey = key; errRepeat = 1; }
             if (errRepeat <= 2)
-                MessageBox.Show(e.Exception.Message, L.T("萌站工坊"), MessageBoxButton.OK, MessageBoxImage.Error);
+            {
+                try { Dlg.Warn(null, e.Exception.Message, L.T("萌站工坊")); }
+                catch { MessageBox.Show(e.Exception.Message, L.T("萌站工坊"), MessageBoxButton.OK, MessageBoxImage.Error); }
+            }
         };
         var win = new MainWindow();
 

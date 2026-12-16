@@ -30,7 +30,7 @@ public partial class EditorView
             _previewTimer.Stop();
             _previewTimer.Start();
         };
-        var hint = Ui.Text("可视化交互会编译为 JS 随组件一起导出：积木按当前组件专属功能定制，「本组件」分类里的积木只对当前组件生效，「特效」分类里可直接调用你在效果库创建的自定义特效预设；需要跳转页面请用「跳转页面 / 网址」积木。", 11.5, Ui.BrMuted, wrap: true);
+        var hint = Ui.Text("可视化交互会编译为 JS 随组件一起导出：积木按当前组件专属功能定制，组件专属分类里的积木只对当前组件生效，「特效」分类里可直接调用你在效果库创建的自定义特效预设；需要跳转页面请用「跳转页面 / 网址」积木。", 11.5, Ui.BrMuted, wrap: true);
         hint.Margin = new Thickness(2, 2, 0, 4);
         return Tab("可视化交互", editor, hint);
     }

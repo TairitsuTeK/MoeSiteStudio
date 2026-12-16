@@ -14,25 +14,14 @@ public static class EffectStudioDialog
     public static FxPreset Show(Window owner, FxPreset existing)
     {
         FxPreset result = null;
-        var dlg = Dlg.MakeWindow(owner, existing == null ? "创建自定义特效" : "编辑自定义特效", 1050, 680);
-        var root = new Grid { Margin = new Thickness(16) };
+        var dlg = Dlg.MakeWindow(owner, existing == null ? "创建自定义特效" : "编辑自定义特效", 1080, 690);
+        var root = new Grid { Margin = new Thickness(18, 4, 18, 16) };
         root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
         root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
 
         var head = new DockPanel { Margin = new Thickness(0, 0, 0, 8) };
-        var titleRow = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
-        titleRow.Children.Add(new Border
-        {
-            Width = 28, Height = 28, CornerRadius = new CornerRadius(9), Background = Ui.BrGrad,
-            Child = new TextBlock { Text = "✨", Foreground = Brushes.White, FontSize = 13, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center },
-        });
-        var title = Ui.Text(existing == null ? "创建自定义特效" : "编辑自定义特效", 15, Ui.BrText, bold: true);
-        title.Margin = new Thickness(9, 0, 0, 0);
-        titleRow.Children.Add(title);
-        DockPanel.SetDock(titleRow, Dock.Left);
-        head.Children.Add(titleRow);
         var namePanel = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center };
         var nameLabel = Ui.Text("预设名称", 11.5, Ui.BrMuted, bold: true);
         nameLabel.VerticalAlignment = VerticalAlignment.Center;
@@ -65,7 +54,7 @@ public static class EffectStudioDialog
             var name = (nameBox.Text ?? "").Trim();
             if (name.Length == 0)
             {
-                MessageBox.Show(dlg, "请先给特效预设起个名字，方便在其他地方调用。", "萌站工坊", MessageBoxButton.OK, MessageBoxImage.Information);
+                Dlg.Info(dlg, "请先给特效预设起个名字，方便在其他地方调用。", "还差一个名字");
                 nameBox.Focus();
                 return;
             }
@@ -78,7 +67,7 @@ public static class EffectStudioDialog
         Grid.SetRow(buttons, 3);
         root.Children.Add(buttons);
 
-        dlg.Content = root;
+        dlg.Body = root;
         dlg.Loaded += (s, e) => { try { nameBox.Focus(); nameBox.SelectAll(); } catch { } };
         dlg.ShowDialog();
         return result;

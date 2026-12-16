@@ -71,7 +71,8 @@ public partial class EditorView
         Grid.SetColumn(right, 2);
         grid.Children.Add(right);
 
-        return new Border { Background = Ui.BrPanel, BorderBrush = Ui.BrBorder, BorderThickness = new Thickness(0, 0, 0, 1), Child = grid };
+        // 顶栏使用与页面一致的背景且不要底部分隔线，和窗口标题栏 / 内容区融合
+        return new Border { Background = Brushes.Transparent, BorderBrush = Brushes.Transparent, BorderThickness = new Thickness(0), Child = grid };
     }
 
     private void RefreshPageTabs()

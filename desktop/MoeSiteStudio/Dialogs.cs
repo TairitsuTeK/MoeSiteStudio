@@ -12,8 +12,66 @@ public enum UnsavedChoice { Save, Discard, Cancel }
 /// <summary>通用小对话框：确认、输入框、颜色选择、未保存退出确认。</summary>
 public static class Dlg
 {
+    /// <summary>现代化确认弹窗（圆角卡片 + 渐变图标），替代 Windows 经典 MessageBox。</summary>
     public static bool Confirm(Window owner, string title, string message)
-        => MessageBox.Show(owner, message, title, MessageBoxButton.OKCancel, MessageBoxImage.Question) == MessageBoxResult.OK;
+    {
+        bool ok = false;
+        var dlg = new ModernWindow(owner, title, 480, 250);
+        var root = new StackPanel { Margin = new Thickness(20, 6, 20, 18) };
+        var body = new Grid();
+        body.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        body.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        body.Children.Add(new Border
+        {
+            Width = 44, Height = 44, CornerRadius = new CornerRadius(14), Background = Ui.BrPrimarySoft, VerticalAlignment = VerticalAlignment.Top,
+            Child = new TextBlock { Text = "?", FontSize = 20, FontWeight = FontWeights.Bold, Foreground = Ui.BrPrimaryStrong, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center },
+        });
+        var text = Ui.Text(message, 13, Ui.BrText, bold: true, wrap: true);
+        text.Margin = new Thickness(12, 2, 0, 0);
+        Grid.SetColumn(text, 1);
+        body.Children.Add(text);
+        root.Children.Add(body);
+        var row = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 16, 0, 0) };
+        row.Children.Add(Ui.Btn("取消", false, () => dlg.Close()));
+        var yes = Ui.Btn("确定", true, () => { ok = true; dlg.Close(); });
+        yes.Margin = new Thickness(8, 0, 0, 0);
+        row.Children.Add(yes);
+        root.Children.Add(row);
+        dlg.Body = root;
+        dlg.ShowDialog();
+        return ok;
+    }
+
+    public static void Warn(Window owner, string message, string title = "萌站工坊")
+        => Message(owner, title, message, "⚠", Ui.BrWarnBg, Ui.BrWarn);
+
+    public static void Info(Window owner, string message, string title = "萌站工坊")
+        => Message(owner, title, message, "✦", Ui.BrPrimarySoft, Ui.BrPrimaryStrong);
+
+    private static void Message(Window owner, string title, string message, string glyph, Brush iconBg, Brush iconFg)
+    {
+        var dlg = new ModernWindow(owner, title, 470, 240);
+        var root = new StackPanel { Margin = new Thickness(20, 6, 20, 18) };
+        var body = new Grid();
+        body.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        body.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        body.Children.Add(new Border
+        {
+            Width = 44, Height = 44, CornerRadius = new CornerRadius(14), Background = iconBg, VerticalAlignment = VerticalAlignment.Top,
+            Child = new TextBlock { Text = glyph, FontSize = 20, FontWeight = FontWeights.Bold, Foreground = iconFg, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center },
+        });
+        var text = Ui.Text(message, 13, Ui.BrText, bold: true, wrap: true);
+        text.Margin = new Thickness(12, 3, 0, 0);
+        Grid.SetColumn(text, 1);
+        body.Children.Add(text);
+        root.Children.Add(body);
+        var ok = Ui.Btn("确定", true, () => dlg.Close());
+        ok.HorizontalAlignment = HorizontalAlignment.Right;
+        ok.Margin = new Thickness(0, 16, 0, 0);
+        root.Children.Add(ok);
+        dlg.Body = root;
+        dlg.ShowDialog();
+    }
 
     /// <summary>现代化的未保存修改确认窗口：保存 / 不保存 / 继续编辑。</summary>
     public static UnsavedChoice AskUnsaved(Window owner, string heading, string message,
@@ -106,8 +164,8 @@ public static class Dlg
 
     public static string Prompt(Window owner, string title, string label, string initial)
     {
-        var dlg = MakeWindow(owner, title, 420, 190);
-        var root = new StackPanel { Margin = new Thickness(20) };
+        var dlg = MakeWindow(owner, title, 430, 235);
+        var root = new StackPanel { Margin = new Thickness(20, 6, 20, 16) };
         root.Children.Add(Ui.Field(label, Ui.Input(initial)));
         var input = (TextBox)((StackPanel)root.Children[0]).Children[1];
         string result = null;
@@ -118,32 +176,16 @@ public static class Dlg
         btn.Click += (s, e) => { result = input.Text.Trim(); dlg.Close(); };
         row.Children.Add(btn);
         root.Children.Add(row);
-        dlg.Content = root;
+        dlg.Body = root;
         dlg.Loaded += (s, e) => { input.Focus(); input.SelectAll(); };
         input.KeyDown += (s, e) => { if (e.Key == Key.Enter) { result = input.Text.Trim(); dlg.Close(); } };
         dlg.ShowDialog();
         return result;
     }
 
-    public static Window MakeWindow(Window owner, string title, double width, double height)
-    {
-        var w = new Window
-        {
-            Title = title,
-            Owner = owner,
-            Width = width,
-            Height = height,
-            WindowStartupLocation = WindowStartupLocation.CenterOwner,
-            ResizeMode = ResizeMode.NoResize,
-            ShowInTaskbar = false,
-            Background = Ui.BrBg,
-            FontFamily = owner?.FontFamily ?? new FontFamily("Microsoft YaHei UI, Segoe UI"),
-            FontSize = 13.5 * Ui.FontScale,
-            WindowStyle = WindowStyle.SingleBorderWindow,
-        };
-        w.SourceInitialized += (s, e) => Win11.Apply(w, false);
-        return w;
-    }
+    /// <summary>创建统一的现代化弹窗底座（无边框圆角卡片 + 自绘标题栏，替代系统经典标题栏）。</summary>
+    public static ModernWindow MakeWindow(Window owner, string title, double width, double height)
+        => new(owner, title, width, height);
 
     private static readonly string[] Palette =
     {
@@ -156,15 +198,17 @@ public static class Dlg
     /// <summary>颜色选择对话框：十六进制输入 + 水色系/基础色板。返回 null 表示取消。</summary>
     public static string PickColor(Window owner, string initial, string title = "选择颜色")
     {
-        var dlg = MakeWindow(owner, L.T(title), 380, 360);
-        var root = new StackPanel { Margin = new Thickness(18) };
+        var dlg = MakeWindow(owner, L.T(title), 400, 405);
+        var root = new StackPanel { Margin = new Thickness(18, 4, 18, 16) };
         var preview = new Border { Height = 42, CornerRadius = new CornerRadius(10), BorderBrush = Ui.BrBorderStrong, BorderThickness = new Thickness(1) };
         var hex = Ui.Input(initial ?? "#4fb8dc");
+        var err = Ui.Text("", 11, Ui.BrDanger);
         void PaintPreview(string h) { preview.Background = Ui.HexBrush(h, Brushes.White); }
         PaintPreview(hex.Text);
-        hex.TextChanged += (s, e) => PaintPreview(hex.Text);
+        hex.TextChanged += (s, e) => { PaintPreview(hex.Text); if (err != null) err.Text = ""; };
         root.Children.Add(Ui.Field("颜色预览", preview));
         root.Children.Add(Ui.Field("十六进制颜色（#rrggbb）", hex));
+        root.Children.Add(err);
 
         var wrap = new WrapPanel { Margin = new Thickness(0, 2, 0, 8) };
         foreach (var c in Palette)
@@ -196,7 +240,8 @@ public static class Dlg
             var v = hex.Text.Trim();
             if (!Regex.IsMatch(v, "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"))
             {
-                MessageBox.Show(dlg, "请输入有效的十六进制颜色，例如 #4fb8dc 或 #fff", "颜色格式不正确", MessageBoxButton.OK, MessageBoxImage.Information);
+                err.Text = "请输入有效的十六进制颜色，例如 #4fb8dc 或 #fff";
+                hex.Focus();
                 return;
             }
             result = v;
@@ -204,7 +249,7 @@ public static class Dlg
         };
         row.Children.Add(ok);
         root.Children.Add(row);
-        dlg.Content = root;
+        dlg.Body = root;
         dlg.ShowDialog();
         return result;
     }

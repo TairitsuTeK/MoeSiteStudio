@@ -7,8 +7,8 @@ using Microsoft.Win32;
 
 namespace MoeSiteStudio;
 
-/// <summary>导出对话框：选择目标文件夹 → 导出静态网站 → 打开文件夹 / 浏览器打开。</summary>
-public class ExportDialog : Window
+/// <summary>导出对话框：选择目标文件夹 → 导出静态网站 → 打开文件夹 / 浏览器打开（现代化圆角弹窗）。</summary>
+public class ExportDialog : ModernWindow
 {
     private readonly EditorView _editor;
     private readonly TextBox _targetBox;
@@ -18,22 +18,12 @@ public class ExportDialog : Window
     private string _indexHtml = "";
 
     public ExportDialog(EditorView editor, Window owner, string projectDir)
+        : base(owner, L.T("导出网站"), 660, 565)
     {
         _editor = editor;
-        Title = L.T("导出网站");
-        Owner = owner;
-        Width = 620;
-        Height = 520;
-        ResizeMode = ResizeMode.NoResize;
-        WindowStartupLocation = WindowStartupLocation.CenterOwner;
-        Background = Ui.BrBg;
-        FontFamily = owner.FontFamily;
-        FontSize = 13.5;
-
-        var root = new StackPanel { Margin = new Thickness(22, 16, 22, 16) };
-        root.Children.Add(Ui.Text("📦 导出静态网站", 21, Ui.BrText, bold: true));
+        var root = new StackPanel { Margin = new Thickness(20, 4, 20, 14) };
         var sub = Ui.Text("导出的文件全部是本地静态网页，可以直接双击打开，也可以上传到任何静态托管空间。", 12.5, Ui.BrMuted, wrap: true);
-        sub.Margin = new Thickness(0, 4, 0, 12);
+        sub.Margin = new Thickness(0, 2, 0, 12);
         root.Children.Add(sub);
 
         _targetBox = Ui.Input(Path.Combine(projectDir, "export"));
@@ -77,7 +67,7 @@ public class ExportDialog : Window
         _resultActions.Children.Add(close);
         _resultActions.Visibility = Visibility.Collapsed;
         root.Children.Add(_resultActions);
-        Content = root;
+        Body = root;
     }
 
     private void RunExport()

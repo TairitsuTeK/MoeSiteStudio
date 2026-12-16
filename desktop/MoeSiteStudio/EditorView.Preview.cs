@@ -505,7 +505,7 @@ public partial class EditorView
         }
         catch (Exception ex)
         {
-            MessageBox.Show(_win, "保存失败：" + ex.Message, "萌站工坊", MessageBoxButton.OK, MessageBoxImage.Warning);
+            Dlg.Warn(_win, "保存失败：" + ex.Message);
             return false;
         }
     }

@@ -27,9 +27,13 @@
     <Resource Include="Assets\app.ico" />
   </ItemGroup>
 
-  <ItemGroup>
-    <!-- Rust 核心（moesite_core.dll）：构建前由 cargo 生成；随程序复制并在单文件发布时内嵌 -->
+  <ItemGroup Condition="'$(RuntimeIdentifier)' != 'win-x86'">
+    <!-- Rust 核心（x64 moesite_core.dll）：构建前由 cargo 生成；随程序复制并在单文件发布时内嵌 -->
     <None Include="..\..\src-tauri\target\release\moesite_core.dll" Link="moesite_core.dll" CopyToOutputDirectory="PreserveNewest" Condition="Exists('..\..\src-tauri\target\release\moesite_core.dll')" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(RuntimeIdentifier)' == 'win-x86'">
+    <!-- Rust 核心（x32 moesite_core.dll）：i686-pc-windows-gnu 目标构建 -->
+    <None Include="..\..\src-tauri\target\i686-pc-windows-gnu\release\moesite_core.dll" Link="moesite_core.dll" CopyToOutputDirectory="PreserveNewest" Condition="Exists('..\..\src-tauri\target\i686-pc-windows-gnu\release\moesite_core.dll')" />
   </ItemGroup>
 
 </Project>
