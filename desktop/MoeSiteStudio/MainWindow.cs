@@ -24,7 +24,7 @@ public partial class MainWindow : Window
 
     public MainWindow()
     {
-        Title = AppTitle;
+        Title = L.T(AppTitle);
         Width = 1380;
         Height = 840;
         MinWidth = 1120;

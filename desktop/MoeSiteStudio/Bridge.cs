@@ -27,8 +27,19 @@ public static class Bridge
     'section.block{transition:outline-color .12s ease;border-radius:10px;cursor:pointer;}' +
     'section.block:hover{outline:2px dashed rgba(61,187,217,.8);outline-offset:8px;}' +
     'section.block.wb-selected{outline:2px solid #1c98b8;outline-offset:10px;}' +
+    'section.block[data-block-type="button"]:hover,section.block[data-block-type="button"].wb-selected{outline:none !important;}' +
+    'section.block[data-block-type="button"]:hover .btn{outline:2px dashed rgba(61,187,217,.8);outline-offset:8px;}' +
+    'section.block[data-block-type="button"].wb-selected .btn{outline:2px solid #1c98b8;outline-offset:9px;}' +
     '[contenteditable="true"]{outline:2px solid #3dbbd9;outline-offset:5px;cursor:text;}' +
-    'a{-webkit-user-drag:none;}';
+    'a{-webkit-user-drag:none;}' +
+    '.wb-addghost{position:fixed;pointer-events:none;z-index:2147483002;background:linear-gradient(135deg,#35b7d8,#6b90f8);color:#fff;font:700 12px/1.2 "Microsoft YaHei UI","Segoe UI",sans-serif;padding:7px 13px;border-radius:999px;box-shadow:0 10px 28px rgba(20,40,60,.35);opacity:0;transform:translateY(6px) scale(.86);transition:opacity .16s ease,transform .18s cubic-bezier(.2,.8,.2,1);white-space:nowrap;}' +
+    '.wb-addghost.wb-show{opacity:1;transform:translateY(0) scale(1);animation:wbAddPulse 1.1s ease-in-out infinite;}' +
+    '@keyframes wbAddPulse{0%,100%{box-shadow:0 10px 28px rgba(20,40,60,.35),0 0 0 0 rgba(61,187,217,.35);}50%{box-shadow:0 12px 32px rgba(20,40,60,.4),0 0 0 8px rgba(61,187,217,0);}}' +
+    '.wb-addline{position:fixed;pointer-events:none;z-index:2147482999;height:4px;border-radius:2px;background:linear-gradient(90deg,#35b7d8,#6b90f8);box-shadow:0 0 0 2px rgba(255,255,255,.85);opacity:0;transition:opacity .16s ease;}' +
+    '.wb-addline.wb-show{opacity:1;animation:wbAddLine 1s ease-in-out infinite;}' +
+    '@keyframes wbAddLine{0%,100%{transform:scaleX(.96);}50%{transform:scaleX(1);}}' +
+    '.wb-added{animation:wbAddedPop .5s cubic-bezier(.2,.8,.2,1) both;}' +
+    '@keyframes wbAddedPop{0%{opacity:0;transform:translateY(18px) scale(.94);}55%{opacity:1;transform:translateY(-3px) scale(1.015);}100%{opacity:1;transform:none;}}';
   function ensureStyle() {
     try {
       if (document.getElementById('__wb-style')) return;
@@ -90,6 +101,95 @@ public static class Bridge
     sectionOf: sectionOf
   };
 
+  // 拖拽添加组件时的浮层动画：跟随指针的气泡 + 页面末尾的插入线
+  var dragGhost = null, dragLine = null, dragActive = false, dragLastY = 0, dragRaf = 0;
+  function ensureDragUi() {
+    if (!document.body) return;
+    if (!dragGhost) {
+      dragGhost = document.createElement('div');
+      dragGhost.className = 'wb-addghost';
+      dragGhost.textContent = window.__wbEn ? '＋ Drop to add block' : '＋ 松手添加组件';
+      document.body.appendChild(dragGhost);
+    }
+    if (!dragLine) {
+      dragLine = document.createElement('div');
+      dragLine.className = 'wb-addline';
+      document.body.appendChild(dragLine);
+    }
+  }
+  function updateAddLine() {
+    try {
+      if (!dragLine) return;
+      var left = 24, width = Math.max(120, window.innerWidth - 48), top = window.innerHeight - 80;
+      var container = document.querySelector('main .container') || document.querySelector('main');
+      if (container) {
+        var cr = container.getBoundingClientRect();
+        left = Math.max(8, cr.left);
+        width = Math.max(120, Math.min(cr.width, window.innerWidth - 16));
+      }
+      var secs = document.querySelectorAll('section.block[data-block-id]');
+      if (secs.length > 0) top = secs[secs.length - 1].getBoundingClientRect().bottom + 10;
+      top = Math.max(16, Math.min(window.innerHeight - 16, top));
+      dragLine.style.left = left + 'px';
+      dragLine.style.width = width + 'px';
+      dragLine.style.top = top + 'px';
+    } catch (e) {}
+  }
+  function dragAutoScroll() {
+    if (!dragActive) return;
+    var edge = 70;
+    if (dragLastY < edge) window.scrollBy(0, -12);
+    else if (dragLastY > window.innerHeight - edge) window.scrollBy(0, 12);
+    updateAddLine();
+    dragRaf = window.requestAnimationFrame(dragAutoScroll);
+  }
+  function showAddDrag(x, y) {
+    ensureDragUi();
+    if (!dragGhost) return;
+    dragLastY = y;
+    dragGhost.style.left = Math.max(8, Math.min(window.innerWidth - 170, x + 18)) + 'px';
+    dragGhost.style.top = Math.max(8, Math.min(window.innerHeight - 46, y + 20)) + 'px';
+    if (!dragActive) {
+      dragActive = true;
+      dragGhost.classList.add('wb-show');
+      if (dragLine) dragLine.classList.add('wb-show');
+      dragRaf = window.requestAnimationFrame(dragAutoScroll);
+    }
+    updateAddLine();
+  }
+  function hideAddDrag() {
+    dragActive = false;
+    if (dragRaf) { try { window.cancelAnimationFrame(dragRaf); } catch (e) {} dragRaf = 0; }
+    if (dragGhost) dragGhost.classList.remove('wb-show');
+    if (dragLine) dragLine.classList.remove('wb-show');
+  }
+
+  // 新添加的区块入场动画（宿主在 URL 里带 &added=区块ID）
+  function setupAddedBlock() {
+    try {
+      var params = new URLSearchParams(window.location.search);
+      var added = params.get('added');
+      if (!added) return;
+      var secs = document.querySelectorAll('section.block[data-block-id]');
+      for (var i = 0; i < secs.length; i++) {
+        if (secs[i].getAttribute('data-block-id') === added) {
+          secs[i].classList.add('wb-added');
+          secs[i].classList.add('wb-selected');
+          try {
+            var r = secs[i].getBoundingClientRect();
+            if (r.bottom > window.innerHeight || r.top < 0) secs[i].scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+          } catch (e) {}
+          break;
+        }
+      }
+      params.delete('added');
+      var qs = params.toString();
+      try { history.replaceState(null, '', window.location.pathname + (qs ? '?' + qs : '') + window.location.hash); } catch (e) {}
+    } catch (e) {}
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setupAddedBlock);
+  else setupAddedBlock();
+
   // 从组件库直接拖到预览页面上：宿主在 DataObject 里放了一份 text/plain 标记「moesite-add:<区块类型>」
   function hasPlainText(types) {
     if (!types) return false;
@@ -103,11 +203,16 @@ public static class Bridge
       if (hasPlainText(ev.dataTransfer && ev.dataTransfer.types)) {
         ev.preventDefault();
         if (ev.dataTransfer) ev.dataTransfer.dropEffect = 'copy';
+        showAddDrag(ev.clientX, ev.clientY);
       }
     } catch (e) {}
   }, true);
+  document.addEventListener('dragleave', function (ev) {
+    try { if (!ev.relatedTarget) hideAddDrag(); } catch (e) {}
+  }, true);
   document.addEventListener('drop', function (ev) {
     try {
+      hideAddDrag();
       var raw = (ev.dataTransfer && ev.dataTransfer.getData('text/plain')) || '';
       if (raw.indexOf('moesite-add:') === 0) {
         ev.preventDefault();

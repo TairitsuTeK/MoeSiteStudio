@@ -10,7 +10,7 @@ public partial class EditorView
     {
         var sp = new StackPanel();
         var box = Ui.Input(value ?? "", t => onChange(t.Trim()));
-        box.ToolTip = "站内页面：page:页面slug；锚点：#about；外部网址：https://…";
+        box.ToolTip = L.T("站内页面：page:页面slug；锚点：#about；外部网址：https://…");
         var opts = new List<(string, string)> { ("", "— 快捷选择链接 —") };
         var pages = Pages;
         if (pages != null)
@@ -65,11 +65,11 @@ public partial class EditorView
             }
         }
         box = Ui.Input(value ?? "", t => { onChange(t.Trim()); Paint(t.Trim()); });
-        box.ToolTip = "图片路径：assets/图片名、站内路径，或 https:// 图片地址";
+        box.ToolTip = L.T("图片路径：assets/图片名、站内路径，或 https:// 图片地址");
         var btns = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 6, 0, 0) };
         btns.Children.Add(Ui.Btn("📁 从电脑导入图片", false, () =>
         {
-            var dlg = new Microsoft.Win32.OpenFileDialog { Title = "选择图片", Filter = "图片文件|*.png;*.jpg;*.jpeg;*.gif;*.webp;*.svg;*.bmp;*.ico" };
+            var dlg = new Microsoft.Win32.OpenFileDialog { Title = L.T("选择图片"), Filter = L.T("图片文件|*.png;*.jpg;*.jpeg;*.gif;*.webp;*.svg;*.bmp;*.ico") };
             if (dlg.ShowDialog(_win) != true) return;
             try
             {

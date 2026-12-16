@@ -73,7 +73,7 @@ public static class BridgeDrag
     });
     badge = document.createElement('div');
     badge.className = 'wb-badge';
-    badge.textContent = '⠿ 拖动移动';
+    badge.textContent = window.__wbEn ? '⠿ Drag to move' : '⠿ 拖动移动';
     badge.style.display = 'none';
     overlay.appendChild(badge);
     tip = document.createElement('div');
@@ -96,9 +96,19 @@ public static class BridgeDrag
     for (var k in handles) if (handles[k]) handles[k].style.display = d;
     if (badge) badge.style.display = d;
   }
+  function resizeTargetOf(sec) {
+    if (!sec) return null;
+    if (sec.getAttribute('data-block-type') === 'button') {
+      var b = null;
+      try { b = sec.querySelector('.btn'); } catch (e) {}
+      if (b) return b;
+    }
+    return sec;
+  }
   function placeHandles(sec) {
     if (!ensureOverlay() || !sec) return;
-    var r = sec.getBoundingClientRect();
+    var target = resizeTargetOf(sec) || sec;
+    var r = target.getBoundingClientRect();
     if (r.bottom < -30 || r.top > window.innerHeight + 30) { setHandlesVisible(false); return; }
     activeSec = sec;
     setHandlesVisible(true);
@@ -127,7 +137,7 @@ public static class BridgeDrag
   }
   function showSizeTip(w, h, x, y) {
     if (!tip) return;
-    tip.textContent = '宽 ' + Math.round(w) + 'px · 高 ' + Math.round(h) + 'px';
+    tip.textContent = window.__wbEn ? ('W ' + Math.round(w) + 'px · H ' + Math.round(h) + 'px') : ('宽 ' + Math.round(w) + 'px · 高 ' + Math.round(h) + 'px');
     tip.style.display = '';
     tip.style.left = clamp(x + 16, 8, window.innerWidth - 160) + 'px';
     tip.style.top = clamp(y + 18, 8, window.innerHeight - 36) + 'px';
@@ -185,16 +195,21 @@ public static class BridgeDrag
     if (!sec) return;
     flush();
     if (ev.isTrusted !== false) { try { handleEl.setPointerCapture(ev.pointerId); } catch (e) {} }
-    var r = sec.getBoundingClientRect();
+    var target = resizeTargetOf(sec) || sec;
+    var isButton = sec.getAttribute('data-block-type') === 'button' && target !== sec;
+    var r = target.getBoundingClientRect();
     var id = sec.getAttribute('data-block-id') || '';
-    var oldMin = sec.style.minHeight;
-    sec.style.minHeight = '';
-    var natural = Math.round(sec.getBoundingClientRect().height);
-    sec.style.minHeight = oldMin;
+    var natural = 24;
+    if (!isButton) {
+      var oldMin = sec.style.minHeight;
+      sec.style.minHeight = '';
+      natural = Math.max(40, Math.round(sec.getBoundingClientRect().height));
+      sec.style.minHeight = oldMin;
+    }
     resizing = {
-      id: id, mode: mode, handleEl: handleEl, section: sec,
+      id: id, mode: mode, handleEl: handleEl, section: sec, target: target, isButton: isButton,
       startX: ev.clientX, startY: ev.clientY, startW: r.width, startH: r.height,
-      naturalH: Math.max(40, natural), containerW: Math.max(200, contentWidth(sec)),
+      naturalH: natural, containerW: Math.max(200, contentWidth(sec)),
       curMax: undefined, curMin: undefined, curW: Math.round(r.width), curH: Math.round(r.height)
     };
     hoverSec = sec;
@@ -216,6 +231,28 @@ public static class BridgeDrag
     var dx = ev.clientX - st.startX;
     var dy = ev.clientY - st.startY;
     var sec = st.section;
+    if (st.isButton) {
+      // 按钮区块：直接调整按钮本身的宽高（不改变外围 section 的框）
+      var bw = st.startW, bh = st.startH;
+      if (st.mode === 'e' || st.mode === 'se') { bw = st.startW + dx; }
+      else if (st.mode === 'w') { bw = st.startW - dx; }
+      if (st.mode === 'e' || st.mode === 'w' || st.mode === 'se') {
+        bw = Math.round(clamp(bw, 60, st.containerW));
+        st.target.style.width = bw + 'px';
+        st.curMax = bw;
+      }
+      if (st.mode === 's' || st.mode === 'se') {
+        bh = Math.round(clamp(st.startH + dy, 24, 300));
+        st.target.style.height = bh + 'px';
+        st.curMin = bh;
+      }
+      var br = st.target.getBoundingClientRect();
+      st.curW = Math.round(br.width);
+      st.curH = Math.round(br.height);
+      placeHandles(sec);
+      showSizeTip(st.curW, st.curH, ev.clientX, ev.clientY);
+      return;
+    }
     var w = st.startW, h = st.startH;
     var widthChanged = false, heightChanged = false;
     if (st.mode === 'e') { w = st.startW + dx * 2; widthChanged = true; }
@@ -271,7 +308,7 @@ public static class BridgeDrag
     if (t && t.closest && t.closest('.wb-handle, #__wb-overlay, [contenteditable="true"]')) return;
     var sec = sectionOf(t);
     if (!sec) return;
-    press = { id: sec.getAttribute('data-block-id') || '', x: ev.clientX, y: ev.clientY, section: sec };
+    press = { id: sec.getAttribute('data-block-id') || '', x: ev.clientX, y: ev.clientY, section: sec, free: sec.getAttribute('data-free') === '1' };
   }, true);
   window.addEventListener('pointermove', onPressMove, true);
   window.addEventListener('pointerup', onPressUp, true);
@@ -299,6 +336,28 @@ public static class BridgeDrag
     ensureOverlay();
     var sec = pr.section;
     flush();
+    if (pr.free) {
+      // 「不对齐」自由位置模式：直接移动组件本身（transform translate），不影响其它组件排版
+      var baseX = 0, baseY = 0;
+      var tf = sec.style.transform || '';
+      var tm = /translate\(\s*(-?\d+(?:\.\d+)?)px\s*,\s*(-?\d+(?:\.\d+)?)px\s*\)/.exec(tf);
+      if (tm) { baseX = parseFloat(tm[1]) || 0; baseY = parseFloat(tm[2]) || 0; }
+      hoverSec = sec;
+      setHandlesVisible(false);
+      if (tip) tip.style.display = 'none';
+      document.body.classList.add('wb-dragging');
+      sec.classList.add('wb-free-moving');
+      moving = {
+        free: true, id: pr.id, section: sec, ghost: null,
+        startX: ev.clientX, startY: ev.clientY, baseX: baseX, baseY: baseY, x: Math.round(baseX), y: Math.round(baseY),
+        lastX: ev.clientX, lastY: ev.clientY, targetIndex: -1, scrollDir: 0, raf: 0
+      };
+      highlight(pr.id);
+      send({ type: 'select', id: pr.id });
+      suppressNextClick();
+      moveDrag(ev);
+      return;
+    }
     var rect = sec.getBoundingClientRect();
     var ghost = sec.cloneNode(true);
     ghost.classList.remove('wb-selected', 'wb-drag-source');
@@ -331,6 +390,23 @@ public static class BridgeDrag
   function moveDrag(ev) {
     if (!moving) return;
     if (ev.preventDefault) ev.preventDefault();
+    if (moving.free) {
+      moving.lastX = ev.clientX;
+      moving.lastY = ev.clientY;
+      moving.x = Math.round(clamp(moving.baseX + (ev.clientX - moving.startX), -2000, 2000));
+      moving.y = Math.round(clamp(moving.baseY + (ev.clientY - moving.startY), -2000, 2000));
+      var fs = moving.section.style;
+      fs.transform = 'translate(' + moving.x + 'px,' + moving.y + 'px)';
+      fs.position = 'relative';
+      fs.zIndex = '2';
+      if (tip) {
+        tip.textContent = (window.__wbEnglish ? 'X ' : 'X ') + moving.x + 'px · Y ' + moving.y + 'px';
+        tip.style.display = '';
+        tip.style.left = clamp(ev.clientX + 16, 8, window.innerWidth - 160) + 'px';
+        tip.style.top = clamp(ev.clientY + 18, 8, window.innerHeight - 36) + 'px';
+      }
+      return;
+    }
     moving.lastX = ev.clientX;
     moving.lastY = ev.clientY;
     moving.ghost.style.left = (ev.clientX - moving.offsetX) + 'px';
@@ -384,6 +460,17 @@ public static class BridgeDrag
       var mv = moving;
       moving = null;
       if (mv.raf) window.cancelAnimationFrame(mv.raf);
+      if (mv.free) {
+        document.body.classList.remove('wb-dragging');
+        try { mv.section.classList.remove('wb-free-moving'); } catch (e) {}
+        if (tip) tip.style.display = 'none';
+        suppressNextClick();
+        if (!(ev && ev.type === 'pointercancel')) send({ type: 'freeblock', id: mv.id, x: mv.x, y: mv.y });
+        else { mv.section.style.transform = 'translate(' + mv.baseX + 'px,' + mv.baseY + 'px)'; }
+        highlight(mv.id);
+        scheduleHandles();
+        return;
+      }
       try {
         var g = mv.ghost;
         if (g && g.parentNode) g.parentNode.removeChild(g);

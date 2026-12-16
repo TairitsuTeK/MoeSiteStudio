@@ -37,14 +37,14 @@ public partial class EditorView
         var swatch = new Border
         {
             Width = 32, Height = 30, CornerRadius = new CornerRadius(8), Background = Normal(value), BorderBrush = Ui.BrBorderStrong,
-            BorderThickness = new Thickness(1), Cursor = System.Windows.Input.Cursors.Hand, ToolTip = "点击选择颜色",
+            BorderThickness = new Thickness(1), Cursor = System.Windows.Input.Cursors.Hand, ToolTip = L.T("点击选择颜色"),
         };
         var hex = Ui.Input(string.IsNullOrWhiteSpace(value) ? "" : value, t =>
         {
             if (allowEmpty && string.IsNullOrWhiteSpace(t)) { onChange(""); swatch.Background = Normal(""); }
             else if (IsHexColor(t)) { onChange(t.Trim()); swatch.Background = Normal(t.Trim()); }
         });
-        if (allowEmpty) hex.ToolTip = "留空 = 使用主题颜色";
+        if (allowEmpty) hex.ToolTip = L.T("留空 = 使用主题颜色");
         hex.Margin = new Thickness(6, 0, 6, 0);
         swatch.MouseLeftButtonDown += (s, e) =>
         {

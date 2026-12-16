@@ -23,7 +23,7 @@ public class NewProjectDialog : Window
 
     public NewProjectDialog(MainWindow win, string templateId)
     {
-        Title = "新建项目";
+        Title = L.T("新建项目");
         Owner = win;
         Width = 780;
         Height = 620;
@@ -158,16 +158,16 @@ public class NewProjectDialog : Window
     private void ChangeFolder()
     {
         var start = Directory.Exists(_folderBox.Text) ? _folderBox.Text : MainWindow.DefaultProjectsRoot;
-        var dlg = new OpenFolderDialog { Title = "选择保存位置", InitialDirectory = start };
+        var dlg = new OpenFolderDialog { Title = L.T("选择保存位置"), InitialDirectory = start };
         if (dlg.ShowDialog(this) == true) _folderBox.Text = dlg.FolderName;
     }
 
     private void Create()
     {
         var name = _nameBox.Text.Trim();
-        if (string.IsNullOrEmpty(name)) { _error.Text = "请先填写项目名称"; _nameBox.Focus(); return; }
+        if (string.IsNullOrEmpty(name)) { _error.Text = L.T("请先填写项目名称"); _nameBox.Focus(); return; }
         var parent = _folderBox.Text.Trim();
-        if (string.IsNullOrEmpty(parent)) { _error.Text = "请选择保存位置"; return; }
+        if (string.IsNullOrEmpty(parent)) { _error.Text = L.T("请选择保存位置"); return; }
         try
         {
             var data = Core.Call("project.create", new { parentDir = parent, name, templateId = _templateId });
@@ -177,7 +177,7 @@ public class NewProjectDialog : Window
         }
         catch (Exception ex)
         {
-            _error.Text = "创建失败：" + ex.Message;
+            _error.Text = L.T("创建失败：") + ex.Message;
         }
     }
 }

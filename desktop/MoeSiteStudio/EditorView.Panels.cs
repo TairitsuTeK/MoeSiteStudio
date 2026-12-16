@@ -61,7 +61,7 @@ public partial class EditorView
         right.Children.Add(_issuesBtn);
         var settingsBtn = Ui.Btn("⚙ 设置", false, () => SettingsDialog.Show(_win), small: true);
         settingsBtn.Margin = new Thickness(0, 0, 8, 0);
-        settingsBtn.ToolTip = "编辑器设置：深浅色模式、界面字号、代码编辑器字号";
+        settingsBtn.ToolTip = L.T("编辑器设置：深浅色模式、界面字号、代码编辑器字号");
         right.Children.Add(settingsBtn);
         _saveBtn = Ui.Btn("💾 保存", false, () => SaveNow());
         _saveBtn.Margin = new Thickness(0, 0, 8, 0);
@@ -273,7 +273,10 @@ public partial class EditorView
         {
             Width = 122, Margin = new Thickness(2, 0, 2, 5), Padding = new Thickness(6), CornerRadius = new CornerRadius(11),
             Background = Ui.BrPanelSoft, BorderBrush = Ui.BrBorder, BorderThickness = new Thickness(1), Cursor = Cursors.Hand,
-            Child = row, ToolTip = $"{meta.Label}：{meta.Hint}\n单击添加到选中区块之后，或按住拖到结构列表 / 页面上",
+            Child = row,
+            ToolTip = L.IsEn
+                ? $"{L.T(meta.Label)}: {L.T(meta.Hint)}\nClick to add after the selected block, or drag onto the structure list / page"
+                : $"{meta.Label}：{meta.Hint}\n单击添加到选中区块之后，或按住拖到结构列表 / 页面上",
         };
         // 记录按下位置与拖拽载荷；真正的拖拽由 EditorView 根部的 PreviewMouseMove 启动，
         // 单击则由根部 PreviewMouseLeftButtonUp 处理（这样即使鼠标快速移出方块也不会丢失事件）。
@@ -448,7 +451,7 @@ public partial class EditorView
             var b = Ui.Btn(text, false, act, small: true);
             b.Padding = new Thickness(6, 2, 6, 2);
             b.MinWidth = 24;
-            b.ToolTip = tip;
+            b.ToolTip = L.T(tip);
             b.Margin = new Thickness(2, 0, 0, 0);
             return b;
         }
@@ -527,6 +530,7 @@ public partial class EditorView
         index = Math.Clamp(index, 0, blocks.Count);
         blocks.Insert(index, block);
         _blockId = J.S(block, "id");
+        _justAddedId = _blockId; // 下一次预览刷新时播放新组件入场动画
         AfterStructureChange();
         _win.Toast($"已添加「{MetaOf(type).Label}」：单击文字可直接修改，双击在中间打开详细设置标签页");
     }
@@ -586,16 +590,44 @@ public partial class EditorView
         var block = BlockById(id);
         if (block == null) return;
         var props = PropsOf(block);
+        var isButton = J.S(block, "type") == "button";
         if (maxWidth >= 0)
         {
-            if (maxWidth == 0) props.Remove("boxMaxWidth");
+            if (isButton)
+            {
+                if (maxWidth == 0) props.Remove("btnWidth");
+                else props["btnWidth"] = Math.Clamp(maxWidth, 40, 1200);
+            }
+            else if (maxWidth == 0) props.Remove("boxMaxWidth");
             else props["boxMaxWidth"] = Math.Clamp(maxWidth, 200, 1600);
         }
         if (minHeight >= 0)
         {
-            if (minHeight == 0) props.Remove("boxMinHeight");
+            if (isButton)
+            {
+                if (minHeight == 0) props.Remove("btnHeight");
+                else props["btnHeight"] = Math.Clamp(minHeight, 24, 400);
+            }
+            else if (minHeight == 0) props.Remove("boxMinHeight");
             else props["boxMinHeight"] = Math.Clamp(minHeight, 40, 2000);
         }
+        MarkDirty();
+        UpdateRowSummary(id);
+        RefreshDetailKeepTabIfOpen();
+        RefreshBasicPanelSafe();
+        _previewTimer.Stop();
+        _previewTimer.Start();
+    }
+
+    /// <summary>预览中直接拖动「不对齐」组件：写回 freeX / freeY（CSS transform translate）。</summary>
+    private void ApplyPreviewFreeMove(string id, int x, int y)
+    {
+        var block = BlockById(id);
+        if (block == null) return;
+        var props = PropsOf(block);
+        props["freeX"] = Math.Clamp(x, -2000, 2000);
+        props["freeY"] = Math.Clamp(y, -2000, 2000);
+        if (J.S(props, "align") != "free") props["align"] = "free";
         MarkDirty();
         UpdateRowSummary(id);
         RefreshDetailKeepTabIfOpen();

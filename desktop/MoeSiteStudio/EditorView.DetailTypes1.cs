@@ -27,7 +27,7 @@ public partial class EditorView
             _ => new List<TabItem>(),
         };
         tabs.Add(AppearanceTab(block));
-        tabs.Add(AdvancedTab(block));
+        tabs.Add(CssCodeTab(block));
         return tabs;
     }
 

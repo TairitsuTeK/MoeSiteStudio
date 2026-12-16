@@ -79,7 +79,7 @@ public partial class EditorView
         advanced.Margin = new Thickness(6, 0, 0, 0);
         DockPanel.SetDock(advanced, Dock.Right);
         head.Children.Add(advanced);
-        var title = Ui.Text($"🧩 {meta.Label}", 14, Ui.BrText, bold: true);
+        var title = Ui.Text($"🧩 {L.T(meta.Label)}", 14, Ui.BrText, bold: true);
         title.TextTrimming = TextTrimming.CharacterEllipsis;
         head.Children.Add(title);
         _basicHost.Children.Add(head);

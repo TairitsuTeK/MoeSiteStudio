@@ -48,6 +48,7 @@ public partial class EditorView
         };
         var grid = new Grid();
         grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
         var head = new DockPanel { Margin = new Thickness(16, 12, 12, 4) };
         var hint = Ui.Text("修改实时生效 · 中键关闭标签页", 11, Ui.BrMuted);
@@ -58,9 +59,13 @@ public partial class EditorView
         _detailTitle.TextTrimming = TextTrimming.CharacterEllipsis;
         head.Children.Add(_detailTitle);
         grid.Children.Add(head);
-        _detailTabs = new TabControl { Padding = new Thickness(0), BorderThickness = new Thickness(0), Background = Brushes.Transparent, Margin = new Thickness(12, 4, 12, 10) };
-        SetRow(_detailTabs, 1);
-        grid.Children.Add(_detailTabs);
+        // 自定义标签栏（WrapPanel 自动换行，避免标签按钮互相遮挡重叠）
+        _detailTabBar = new WrapPanel { Margin = new Thickness(12, 4, 12, 0) };
+        SetRow(_detailTabBar, 1);
+        grid.Children.Add(_detailTabBar);
+        _detailTabContent = new ContentControl { Margin = new Thickness(12, 0, 12, 10), Focusable = false };
+        SetRow(_detailTabContent, 2);
+        grid.Children.Add(_detailTabContent);
         root.Child = grid;
         return root;
     }
@@ -80,7 +85,7 @@ public partial class EditorView
             }
             var meta = MetaOf(J.S(b, "type"));
             var tabId = id;
-            _workspaceTabsHost.Children.Add(MakeWorkspaceTab(id, $"{meta.Glyph} {meta.Label}", true, () => CloseDetailTab(tabId)));
+            _workspaceTabsHost.Children.Add(MakeWorkspaceTab(id, $"{meta.Glyph} {L.T(meta.Label)}", true, () => CloseDetailTab(tabId)));
         }
     }
 
@@ -90,7 +95,7 @@ public partial class EditorView
         var sp = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
         sp.Children.Add(new TextBlock
         {
-            Text = label, FontSize = 12.5 * Ui.FontScale, FontWeight = active ? FontWeights.Bold : FontWeights.SemiBold,
+            Text = L.T(label), FontSize = 12.5 * Ui.FontScale, FontWeight = active ? FontWeights.Bold : FontWeights.SemiBold,
             Foreground = active ? Ui.BrPrimaryStrong : Ui.BrText, VerticalAlignment = VerticalAlignment.Center,
         });
         if (closable)
@@ -104,7 +109,7 @@ public partial class EditorView
             Child = sp, Padding = new Thickness(11, 5, 11, 5), Margin = new Thickness(0, 0, 5, 0), CornerRadius = new CornerRadius(9),
             Cursor = Cursors.Hand, Background = active ? Ui.BrPrimarySoft : Brushes.Transparent,
             BorderBrush = active ? Ui.BrPrimary : Brushes.Transparent, BorderThickness = new Thickness(1),
-            ToolTip = closable ? "左键切换 · 中键关闭此标签页" : "实时预览页面",
+            ToolTip = closable ? L.T("左键切换 · 中键关闭此标签页") : L.T("实时预览页面"),
         };
         tab.MouseLeftButtonDown += (s, e) =>
         {

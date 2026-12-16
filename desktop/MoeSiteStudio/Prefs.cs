@@ -9,6 +9,7 @@ public static class Prefs
     public static bool Dark { get; set; }
     public static double UiScale { get; set; } = 1.0;
     public static double CodeFontSize { get; set; } = 13.0;
+    public static string Lang { get; set; } = "zh";
 
     public static string FilePath => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MoeSiteStudio", "prefs.json");
@@ -24,6 +25,7 @@ public static class Prefs
             double.TryParse(J.S(node, "codeFontSize", "13"), NumberStyles.Float, CultureInfo.InvariantCulture, out var fs);
             UiScale = Math.Clamp(scale <= 0 ? 1.0 : scale, 0.85, 1.3);
             CodeFontSize = Math.Clamp(fs <= 0 ? 13.0 : fs, 10, 22);
+            Lang = J.S(node, "lang", "zh") == "en" ? "en" : "zh";
         }
         catch
         {
@@ -37,7 +39,7 @@ public static class Prefs
         {
             var dir = Path.GetDirectoryName(FilePath);
             if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
-            var node = new JsonObject { ["dark"] = Dark, ["uiScale"] = UiScale, ["codeFontSize"] = CodeFontSize };
+            var node = new JsonObject { ["dark"] = Dark, ["uiScale"] = UiScale, ["codeFontSize"] = CodeFontSize, ["lang"] = Lang };
             File.WriteAllText(FilePath, node.ToJsonString(new System.Text.Json.JsonSerializerOptions { WriteIndented = true }));
         }
         catch
@@ -48,6 +50,7 @@ public static class Prefs
 
     public static void Apply()
     {
+        L.SetLang(Lang);
         Ui.ApplyTheme(Dark);
         Ui.SetFontScale(UiScale);
     }

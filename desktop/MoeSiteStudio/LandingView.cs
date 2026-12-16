@@ -36,6 +36,13 @@ public partial class LandingView : Grid
         Background = grad;
 
         var content = new StackPanel { MaxWidth = 1080, Margin = new Thickness(24, 14, 24, 26), HorizontalAlignment = HorizontalAlignment.Center };
+        // 主界面右上角设置入口（主界面也可以打开编辑器设置）
+        var topBar = new Grid { Margin = new Thickness(4, 0, 4, 4) };
+        var settingsBtn = Ui.Btn("⚙ 设置", false, () => SettingsDialog.Show(_win), small: true);
+        settingsBtn.HorizontalAlignment = HorizontalAlignment.Right;
+        settingsBtn.ToolTip = L.T("编辑器设置：界面语言、颜色模式、界面字号、代码编辑器字号");
+        topBar.Children.Add(settingsBtn);
+        content.Children.Add(topBar);
         content.Children.Add(BuildHero());
         content.Children.Add(SectionTitle("✨ 从模板开始", "挑一个喜欢的风格，内容、配色和代码随时可以改"));
         JsonArray templates = null;
@@ -333,7 +340,7 @@ public partial class LandingView : Grid
         stack.Children.Add(BuildTemplateThumb(t));
         stack.Children.Add(new TextBlock
         {
-            Text = $"{J.S(t, "emoji")} {J.S(t, "name")}", FontSize = 15, FontWeight = FontWeights.Bold,
+            Text = $"{J.S(t, "emoji")} {L.T(J.S(t, "name"))}", FontSize = 15, FontWeight = FontWeights.Bold,
             Foreground = Ui.BrText, Margin = new Thickness(2, 8, 2, 0), TextTrimming = TextTrimming.CharacterEllipsis,
         });
         var tag = Ui.Text(J.S(t, "tagline"), 11.5, Ui.BrPrimaryStrong, bold: true);
@@ -347,11 +354,22 @@ public partial class LandingView : Grid
         var hl = J.Arr(t, "highlights");
         if (hl != null)
             foreach (var h in hl)
+            {
+                var htext = h?.GetValue<string>() ?? "";
+                if (L.IsEn)
+                {
+                    var pm = System.Text.RegularExpressions.Regex.Match(htext, @"^(\d+) 个页面$");
+                    var bm = System.Text.RegularExpressions.Regex.Match(htext, @"^(\d+) 个区块$");
+                    if (pm.Success) htext = pm.Groups[1].Value + (pm.Groups[1].Value == "1" ? " page" : " pages");
+                    else if (bm.Success) htext = bm.Groups[1].Value + (bm.Groups[1].Value == "1" ? " block" : " blocks");
+                    else htext = L.T(htext);
+                }
                 chips.Children.Add(new Border
                 {
                     Background = Ui.BrSoftBg, CornerRadius = new CornerRadius(999), Padding = new Thickness(8, 2, 8, 2), Margin = new Thickness(0, 0, 5, 4),
-                    Child = Ui.Text(h?.GetValue<string>() ?? "", 10.5, Ui.BrMuted, bold: true),
+                    Child = Ui.Text(htext, 10.5, Ui.BrMuted, bold: true),
                 });
+            }
         stack.Children.Add(chips);
         var useBtn = Ui.Btn("✦ 用这个模板新建", false, () => OpenNewProject(id), small: true);
         useBtn.HorizontalAlignment = HorizontalAlignment.Stretch;
@@ -409,7 +427,7 @@ public partial class LandingView : Grid
         info.Children.Add(Ui.Text(path, 11, Ui.BrMuted));
         var opened = J.S(r, "openedAt");
         if (DateTime.TryParse(opened, out var dt)) opened = dt.ToLocalTime().ToString("yyyy-MM-dd HH:mm");
-        info.Children.Add(Ui.Text((exists ? "🕘 " : "⚠ ") + opened + (exists ? "" : " · 文件夹已不存在"), 10.5, exists ? Ui.BrFaint : Ui.BrDanger));
+        info.Children.Add(Ui.Text((exists ? "🕘 " : "⚠ ") + opened + (exists ? "" : L.T(" · 文件夹已不存在")), 10.5, exists ? Ui.BrFaint : Ui.BrDanger));
         Grid.SetColumn(info, 1);
         grid.Children.Add(info);
 
@@ -423,7 +441,7 @@ public partial class LandingView : Grid
             _win.ShowLanding();
         }, small: true);
         rm.Margin = new Thickness(5, 0, 0, 0);
-        rm.ToolTip = "从列表中移除";
+        rm.ToolTip = L.T("从列表中移除");
         acts.Children.Add(rm);
         Grid.SetColumn(acts, 2);
         grid.Children.Add(acts);
@@ -448,7 +466,7 @@ public partial class LandingView : Grid
 
     private void OpenExisting()
     {
-        var dlg = new OpenFolderDialog { Title = "选择项目文件夹（里面要有 project.json）" };
+        var dlg = new OpenFolderDialog { Title = L.T("选择项目文件夹（里面要有 project.json）") };
         if (dlg.ShowDialog(_win) != true) return;
         OpenProjectPath(dlg.FolderName);
     }

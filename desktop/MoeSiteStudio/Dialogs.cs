@@ -65,7 +65,7 @@ public static class Dlg
     /// <summary>颜色选择对话框：十六进制输入 + 水色系/基础色板。返回 null 表示取消。</summary>
     public static string PickColor(Window owner, string initial, string title = "选择颜色")
     {
-        var dlg = MakeWindow(owner, title, 380, 360);
+        var dlg = MakeWindow(owner, L.T(title), 380, 360);
         var root = new StackPanel { Margin = new Thickness(18) };
         var preview = new Border { Height = 42, CornerRadius = new CornerRadius(10), BorderBrush = Ui.BrBorderStrong, BorderThickness = new Thickness(1) };
         var hex = Ui.Input(initial ?? "#4fb8dc");

@@ -20,7 +20,7 @@ public class ExportDialog : Window
     public ExportDialog(EditorView editor, Window owner, string projectDir)
     {
         _editor = editor;
-        Title = "导出网站";
+        Title = L.T("导出网站");
         Owner = owner;
         Width = 620;
         Height = 520;
@@ -44,7 +44,7 @@ public class ExportDialog : Window
         var change = Ui.Btn("更改…", false, () =>
         {
             var start = Directory.Exists(_targetBox.Text) ? _targetBox.Text : projectDir;
-            var dlg = new OpenFolderDialog { Title = "选择导出位置", InitialDirectory = Directory.Exists(start) ? start : null };
+            var dlg = new OpenFolderDialog { Title = L.T("选择导出位置"), InitialDirectory = Directory.Exists(start) ? start : null };
             if (dlg.ShowDialog(this) == true) _targetBox.Text = dlg.FolderName;
         }, small: true);
         change.Margin = new Thickness(8, 0, 0, 0);
@@ -86,7 +86,7 @@ public class ExportDialog : Window
         if (string.IsNullOrEmpty(target))
         {
             _status.Foreground = Ui.BrDanger;
-            _status.Text = "请先选择导出文件夹";
+            _status.Text = L.T("请先选择导出文件夹");
             return;
         }
         try
@@ -97,25 +97,28 @@ public class ExportDialog : Window
             var files = J.Arr(res, "files");
             var count = files?.Count ?? 0;
             _status.Foreground = Ui.BrOk;
-            _status.Text = $"✓ 导出成功！共 {count} 个文件，合计 {FormatSize(NumberOf(res["totalBytes"]))}";
+            _status.Text = L.IsEn
+                ? $"✓ Export succeeded! {count} files, {FormatSize(NumberOf(res["totalBytes"]))} total"
+                : $"✓ 导出成功！共 {count} 个文件，合计 {FormatSize(NumberOf(res["totalBytes"]))}";
             var sb = new StringBuilder();
-            sb.AppendLine("输出目录：" + targetDir);
+            sb.AppendLine(L.T("输出目录：") + targetDir);
             if (files != null)
                 foreach (var fn in files)
                 {
                     if (fn is not JsonObject f) continue;
-                    sb.AppendLine($"  · {J.S(f, "path")}（{FormatSize(NumberOf(f["bytes"]))}）");
+                    var fsz = FormatSize(NumberOf(f["bytes"]));
+                    sb.AppendLine(L.IsEn ? $"  · {J.S(f, "path")} ({fsz})" : $"  · {J.S(f, "path")}（{fsz}）");
                 }
             _files.Text = sb.ToString();
             var report = J.Obj(res, "report");
             var warns = report != null ? (J.Arr(report, "warnings")?.Count ?? 0) : 0;
-            if (warns > 0) _status.Text += $"（有 {warns} 条小提示，不影响使用）";
+            if (warns > 0) _status.Text += L.IsEn ? $" ({warns} hints, safe to ignore)" : $"（有 {warns} 条小提示，不影响使用）";
             _resultActions.Visibility = Visibility.Visible;
         }
         catch (Exception ex)
         {
             _status.Foreground = Ui.BrDanger;
-            _status.Text = "导出失败：" + ex.Message;
+            _status.Text = L.T("导出失败：") + ex.Message;
             _resultActions.Visibility = Visibility.Collapsed;
         }
     }

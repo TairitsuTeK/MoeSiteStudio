@@ -506,6 +506,7 @@ body:not(.fx-none) .align-center h1.heading::after {
 .btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
   padding: 13px 28px;
   border-radius: 999px;

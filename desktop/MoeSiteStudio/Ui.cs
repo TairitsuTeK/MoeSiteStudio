@@ -188,7 +188,7 @@ public static partial class Ui
     public static TextBlock Text(string text, double size = 13, Brush fg = null, bool bold = false, bool wrap = false)
         => new()
         {
-            Text = text ?? "",
+            Text = L.T(text ?? ""),
             FontSize = size * FontScale,
             Foreground = fg ?? BrText,
             FontWeight = bold ? FontWeights.Bold : FontWeights.Normal,
@@ -201,7 +201,7 @@ public static partial class Ui
     {
         var b = new Button
         {
-            Content = text,
+            Content = L.T(text),
             FontSize = (small ? 12 : 13) * FontScale,
             FontWeight = FontWeights.SemiBold,
             Padding = small ? new Thickness(10, 4, 10, 4) : new Thickness(14, 7, 14, 7),
@@ -275,7 +275,7 @@ public static partial class Ui
         int sel = 0;
         for (int i = 0; i < options.Length; i++)
         {
-            cb.Items.Add(new ComboBoxItem { Content = options[i].label, Tag = options[i].value });
+            cb.Items.Add(new ComboBoxItem { Content = L.T(options[i].label), Tag = options[i].value });
             if (options[i].value == value) sel = i;
         }
         cb.SelectedIndex = options.Length > 0 ? Math.Min(sel, options.Length - 1) : -1;
@@ -333,7 +333,7 @@ public static partial class Ui
     {
         var cb = new CheckBox
         {
-            Content = label,
+            Content = L.T(label),
             IsChecked = value,
             FontSize = 13 * FontScale,
             Foreground = BrText,

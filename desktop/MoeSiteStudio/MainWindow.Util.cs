@@ -63,6 +63,7 @@ public partial class MainWindow
         // 否则重建根节点后 Toast 仍属于旧父级，会抛「元素已经是另一个元素的逻辑子元素」。
         _root?.Children.Clear();
         Prefs.Apply();
+        Title = L.T(AppTitle);
         Background = Ui.BrBg;
         FontSize = 13.5 * Ui.FontScale;
         if (_toastText != null) _toastText.FontSize = 13 * Ui.FontScale;

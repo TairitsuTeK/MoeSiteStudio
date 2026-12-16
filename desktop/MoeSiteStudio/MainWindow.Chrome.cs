@@ -32,11 +32,11 @@ public partial class MainWindow
         grid.Children.Add(left);
 
         var right = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 0, 4, 0) };
-        right.Children.Add(WinButton("\uE921", "最小化", () => WindowState = WindowState.Minimized, false));
-        var maxBtn = WinButton("\uE922", "最大化 / 还原", ToggleMaximize, false);
+        right.Children.Add(WinButton("\uE921", L.T("最小化"), () => WindowState = WindowState.Minimized, false));
+        var maxBtn = WinButton("\uE922", L.T("最大化 / 还原"), ToggleMaximize, false);
         _maxGlyph = maxBtn.Tag as TextBlock;
         right.Children.Add(maxBtn);
-        right.Children.Add(WinButton("\uE8BB", "关闭", Close, true));
+        right.Children.Add(WinButton("\uE8BB", L.T("关闭"), Close, true));
         Grid.SetColumn(right, 2);
         grid.Children.Add(right);
         bar.Child = grid;

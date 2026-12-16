@@ -433,6 +433,37 @@ fn align_class(block: &Block, default: &str) -> &'static str {
     }
 }
 
+/// 「不对齐（自由位置）」的位移样式：用 translate 平移区块，不影响其它区块排版。
+fn free_move_style(block: &Block) -> String {
+    if block.prop_str_or("align", "") != "free" {
+        return String::new();
+    }
+    let x = prop_int(block, "freeX").unwrap_or(0).clamp(-2000, 2000);
+    let y = prop_int(block, "freeY").unwrap_or(0).clamp(-2000, 2000);
+    format!("transform:translate({x}px,{y}px);position:relative;z-index:2;")
+}
+
+/// 文字样式属性（颜色 + 字号）：仅返回实际设置的声明，保持无设置时 HTML 不变。
+fn text_style_attr(block: &Block) -> String {
+    let mut css = String::new();
+    if let Some(c) = inline_color(&block.prop_str_or("color", "")) {
+        css.push_str(&format!("color:{c}"));
+    }
+    if let Some(v) = prop_int(block, "fontSize") {
+        if (8..=96).contains(&v) {
+            if !css.is_empty() {
+                css.push(';');
+            }
+            css.push_str(&format!("font-size:{v}px"));
+        }
+    }
+    if css.is_empty() {
+        String::new()
+    } else {
+        format!(" style=\"{}\"", html_escape(&css))
+    }
+}
+
 /// 区块自定义颜色：空或无效时返回 None（使用主题颜色）。
 fn inline_color(value: &str) -> Option<String> {
     let v = value.trim();
@@ -490,20 +521,48 @@ pub fn render_block(block: &Block, project: &Project) -> String {
     }
     let custom_style = block.prop_str_or("customStyle", "");
     let custom_style = custom_style.trim();
-    // 通用「外观自由度」属性（背景 / 圆角 / 内外边距 / 最大宽度 / 阴影 / 边框）+ 自定义内联样式
-    let mut combined_style = box_style(block);
-    if !custom_style.is_empty() {
-        combined_style.push_str(custom_style);
-    }
+    // 按钮区块：外观与自定义 CSS 都直接作用于按钮本身（不再套在外围 section 上）
+    let combined_style = if block.block_type == "button" {
+        let mut s = spacing_style(block);
+        s.push_str(&free_move_style(block));
+        s
+    } else {
+        // 通用「外观自由度」属性（背景 / 圆角 / 内外边距 / 最大宽度 / 阴影 / 边框）+ 自定义内联样式
+        let mut s = box_style(block);
+        if !custom_style.is_empty() {
+            s.push_str(custom_style);
+        }
+        s
+    };
     let style_attr = if combined_style.is_empty() {
         String::new()
     } else {
         format!(" style=\"{}\"", html_escape(&combined_style))
     };
+    let mut extra_attrs = format!(" data-block-type=\"{}\"", html_escape(&block.block_type));
+    if block.prop_str_or("align", "") == "free" {
+        extra_attrs.push_str(" data-free=\"1\"");
+    }
     format!(
-        "<section class=\"{}\"{attrs}{style_attr}>{inner}</section>",
+        "<section class=\"{}\"{attrs}{style_attr}{extra_attrs}>{inner}</section>",
         html_escape(&classes)
     )
+}
+
+/// 上下外边距（供按钮区块使用：按钮自身承载外观样式，section 只负责间距与自由位移）。
+fn spacing_style(block: &Block) -> String {
+    let mut css = String::new();
+    if let Some(v) = prop_int(block, "boxMarginTop") {
+        if (0..=240).contains(&v) {
+            let _ = write!(css, "margin-top:{v}px;");
+        }
+    }
+    if let Some(v) = prop_int(block, "boxMarginBottom") {
+        if (0..=240).contains(&v) {
+            let _ = write!(css, "margin-bottom:{v}px;");
+        }
+    }
+    css
 }
 
 /// 读取整数属性（兼容数字与字符串写法）。
@@ -578,6 +637,65 @@ fn box_style(block: &Block) -> String {
     if let Some(border) = css_safe(&block.prop_str_or("boxBorder", "")) {
         let _ = write!(css, "border:{border};");
     }
+    css.push_str(&free_move_style(block));
+    css
+}
+
+/// 按钮区块的直接样式：背景、内边距、圆角、边框、阴影、宽高、文字颜色 / 字号、自定义样式都写在按钮 `<a>` 上。
+fn button_style(block: &Block) -> String {
+    let mut css = String::new();
+    if let Some(bg) = css_safe(&block.prop_str_or("boxBg", "")) {
+        let _ = write!(css, "background:{bg};");
+    }
+    if let Some(v) = prop_int(block, "boxPadding") {
+        if (0..=120).contains(&v) {
+            let _ = write!(css, "padding:{v}px;");
+        }
+    }
+    if let Some(v) = prop_int(block, "boxRadius") {
+        if (0..=96).contains(&v) {
+            let _ = write!(css, "border-radius:{v}px;");
+        }
+    }
+    if let Some(v) = prop_int(block, "boxMaxWidth") {
+        if (200..=1600).contains(&v) {
+            let _ = write!(css, "max-width:{v}px;");
+        }
+    }
+    if let Some(v) = prop_int(block, "boxMinHeight") {
+        if (1..=600).contains(&v) {
+            let _ = write!(css, "min-height:{v}px;");
+        }
+    }
+    if let Some(v) = prop_int(block, "btnWidth") {
+        if (40..=1200).contains(&v) {
+            let _ = write!(css, "width:{v}px;");
+        }
+    }
+    if let Some(v) = prop_int(block, "btnHeight") {
+        if (24..=400).contains(&v) {
+            let _ = write!(css, "height:{v}px;");
+        }
+    }
+    if block.prop_bool_or("boxShadow", false) {
+        css.push_str("box-shadow:0 12px 32px rgba(20,40,60,.16);");
+    }
+    if let Some(border) = css_safe(&block.prop_str_or("boxBorder", "")) {
+        let _ = write!(css, "border:{border};");
+    }
+    if let Some(c) = inline_color(&block.prop_str_or("color", "")) {
+        let _ = write!(css, "color:{c};");
+    }
+    if let Some(v) = prop_int(block, "fontSize") {
+        if (8..=96).contains(&v) {
+            let _ = write!(css, "font-size:{v}px;");
+        }
+    }
+    let custom = block.prop_str_or("customStyle", "");
+    let custom = custom.trim();
+    if !custom.is_empty() {
+        css.push_str(custom);
+    }
     css
 }
 
@@ -589,9 +707,7 @@ fn render_heading_inner(block: &Block) -> (String, String) {
     };
     let align = align_class(block, "left");
     let text = html_escape(&block.prop_str_or("text", ""));
-    let style = inline_color(&block.prop_str_or("color", ""))
-        .map(|c| format!(" style=\"color:{c}\""))
-        .unwrap_or_default();
+    let style = text_style_attr(block);
     (
         format!("block-heading {align} reveal"),
         format!("<h{level} class=\"heading\"{style}>{text}</h{level}>"),
@@ -606,9 +722,7 @@ fn render_paragraph_inner(block: &Block) -> (String, String) {
         _ => "md",
     };
     let text = html_escape(&block.prop_str_or("text", ""));
-    let style = inline_color(&block.prop_str_or("color", ""))
-        .map(|c| format!(" style=\"color:{c}\""))
-        .unwrap_or_default();
+    let style = text_style_attr(block);
     (
         format!("block-paragraph {align} reveal"),
         format!("<p class=\"paragraph paragraph-{size}\"{style}>{text}</p>"),
@@ -675,10 +789,16 @@ fn render_button_inner(block: &Block, project: &Project) -> (String, String) {
     } else {
         ""
     };
+    let anchor_css = button_style(block);
+    let anchor_style = if anchor_css.is_empty() {
+        String::new()
+    } else {
+        format!(" style=\"{}\"", html_escape(&anchor_css))
+    };
     (
         format!("block-button {align} reveal"),
         format!(
-            "<a class=\"btn btn-{style}\" href=\"{}\"{target}><span class=\"btn-label\">{}</span><span class=\"btn-arrow\" aria-hidden=\"true\">→</span></a>",
+            "<a class=\"btn btn-{style}\" href=\"{}\"{target}{anchor_style}><span class=\"btn-label\">{}</span><span class=\"btn-arrow\" aria-hidden=\"true\">→</span></a>",
             html_escape(&href),
             html_escape(label.trim())
         ),
@@ -707,18 +827,19 @@ fn render_card_inner(block: &Block, project: &Project) -> (String, String) {
             html_escape(title.trim())
         );
     }
+    let ts = text_style_attr(block);
     card.push_str("<div class=\"card-body\">");
     if !title.trim().is_empty() {
         let _ = write!(
             card,
-            "<h3 class=\"card-title\">{}</h3>",
+            "<h3 class=\"card-title\"{ts}>{}</h3>",
             html_escape(title.trim())
         );
     }
     if !text.trim().is_empty() {
         let _ = write!(
             card,
-            "<p class=\"card-text\">{}</p>",
+            "<p class=\"card-text\"{ts}>{}</p>",
             html_escape(text.trim())
         );
     }
@@ -785,9 +906,7 @@ fn render_list_inner(block: &Block) -> (String, String) {
     }
     let align = align_class(block, "left");
     let tag = if ordered { "ol" } else { "ul" };
-    let style = inline_color(&block.prop_str_or("color", ""))
-        .map(|c| format!(" style=\"color:{c}\""))
-        .unwrap_or_default();
+    let style = text_style_attr(block);
     (
         format!("block-list {align} reveal"),
         format!("<{tag} class=\"md-list\"{style}>{items}</{tag}>"),
@@ -806,9 +925,7 @@ fn render_quote_inner(block: &Block) -> (String, String) {
             html_escape(cite)
         )
     };
-    let style = inline_color(&block.prop_str_or("color", ""))
-        .map(|c| format!(" style=\"color:{c}\""))
-        .unwrap_or_default();
+    let style = text_style_attr(block);
     (
         "block-quote reveal".to_string(),
         format!(
@@ -876,6 +993,7 @@ fn render_video_inner(block: &Block) -> (String, String) {
 
 fn render_links_inner(block: &Block, project: &Project) -> (String, String) {
     let raw = block.prop_str_or("items", "");
+    let link_style = text_style_attr(block);
     let mut pills = String::new();
     for line in raw.lines() {
         let t = line.trim();
@@ -899,7 +1017,7 @@ fn render_links_inner(block: &Block, project: &Project) -> (String, String) {
         let href = resolve_href(&href_raw, project);
         let _ = write!(
             pills,
-            "<a class=\"link-pill\" href=\"{}\">{}</a>",
+            "<a class=\"link-pill\" href=\"{}\"{link_style}>{}</a>",
             html_escape(&href),
             html_escape(&label)
         );

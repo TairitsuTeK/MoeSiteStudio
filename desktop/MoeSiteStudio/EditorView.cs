@@ -27,6 +27,7 @@ public partial class EditorView : Grid
     private string _previewBase = "";
     private long _previewRev;
     private long _refreshKey;
+    private string _justAddedId = "";
     private JsonObject _report;
     private string _device = "desktop";
     private bool _webviewReady;
@@ -54,7 +55,10 @@ public partial class EditorView : Grid
     private Border _detailPageHost;
     private StackPanel _workspaceTabsHost;
     private TextBlock _detailTitle;
-    private TabControl _detailTabs;
+    private WrapPanel _detailTabBar;
+    private ContentControl _detailTabContent;
+    private readonly List<TabItem> _detailTabItems = new();
+    private int _detailTabIndex;
     private readonly List<string> _openTabs = new();
     private string _activeTab = "";
     private Button _issuesBtn;

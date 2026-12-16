@@ -23,20 +23,14 @@ public partial class EditorView
         var barGrid = new Grid();
         barGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         barGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        barGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         _deviceHost = new StackPanel { Orientation = Orientation.Horizontal };
         RebuildDeviceSeg();
         barGrid.Children.Add(_deviceHost);
         _urlText = Ui.Text("正在准备预览…", 11.5, Ui.BrMuted);
-        _urlText.Margin = new Thickness(10, 0, 10, 0);
+        _urlText.Margin = new Thickness(10, 0, 0, 0);
         _urlText.TextTrimming = TextTrimming.CharacterEllipsis;
         Grid.SetColumn(_urlText, 1);
         barGrid.Children.Add(_urlText);
-        var btns = new StackPanel { Orientation = Orientation.Horizontal };
-        var refresh = Ui.Btn("↻ 刷新预览", false, RefreshPreview, small: true);
-        btns.Children.Add(refresh);
-        Grid.SetColumn(btns, 2);
-        barGrid.Children.Add(btns);
         bar.Child = barGrid;
         grid.Children.Add(bar);
 
@@ -99,7 +93,7 @@ public partial class EditorView
             _urlText.Text = "正在准备预览…";
             return;
         }
-        _urlText.Text = $"本地预览 · {_previewBase.Replace("http://", "")}/{PageFile(Page())}";
+        _urlText.Text = (L.IsEn ? "Local preview · " : "本地预览 · ") + $"{_previewBase.Replace("http://", "")}/{PageFile(Page())}";
     }
 
     private async void RefreshPreview()
@@ -122,6 +116,7 @@ public partial class EditorView
             core.Settings.AreDevToolsEnabled = false;
             core.Settings.IsStatusBarEnabled = false;
             core.Settings.IsZoomControlEnabled = false;
+            await core.AddScriptToExecuteOnDocumentCreatedAsync(Prefs.Lang == "en" ? "window.__wbEn = true;" : "window.__wbEn = false;");
             await core.AddScriptToExecuteOnDocumentCreatedAsync(Bridge.Js);
             await core.AddScriptToExecuteOnDocumentCreatedAsync(BridgeDrag.Js);
             core.WebMessageReceived += OnWebMessage;
@@ -199,6 +194,11 @@ public partial class EditorView
         var url = $"{_previewBase}/{PageFile(Page())}?v={_previewRev}";
         if (_refreshKey > 0) url += $"&r={_refreshKey}";
         if (useScroll > 4) url += $"&_scroll={Math.Floor(useScroll)}";
+        if (_justAddedId.Length > 0)
+        {
+            url += $"&added={Uri.EscapeDataString(_justAddedId)}";
+            _justAddedId = "";
+        }
         UpdateUrlText();
         try { _webview.CoreWebView2.Navigate(url); } catch { }
     }
@@ -279,11 +279,19 @@ public partial class EditorView
         }
         else if (type == "resizeblock")
         {
-            // 在预览页中拖动边线 / 边角缩放组件：宽度 → boxMaxWidth，高度 → boxMinHeight
+            // 在预览页中拖动边线 / 边角缩放组件：普通区块 → boxMaxWidth / boxMinHeight，按钮区块 → btnWidth / btnHeight
             var mw = J.I(msg, "maxWidth", -1);
             var mh = J.I(msg, "minHeight", -1);
             Diag.Log($"preview resizeblock: {id} w={mw} h={mh}");
             if (!string.IsNullOrEmpty(id)) ApplyPreviewResize(id, mw, mh);
+        }
+        else if (type == "freeblock")
+        {
+            // 「不对齐」自由位置组件直接拖动：写回 freeX / freeY
+            var fx = J.I(msg, "x", 0);
+            var fy = J.I(msg, "y", 0);
+            Diag.Log($"preview freeblock: {id} x={fx} y={fy}");
+            if (!string.IsNullOrEmpty(id)) ApplyPreviewFreeMove(id, fx, fy);
         }
         else if (type == "text" || type == "text-cancel")
         {

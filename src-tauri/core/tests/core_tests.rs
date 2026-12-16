@@ -856,6 +856,45 @@ fn render_supports_extended_blocks_and_box_freedom() {
     assert!(html.contains("data-block-id=\"blk_heading\""));
 }
 
+#[test]
+fn render_supports_free_position_and_button_direct_style() {
+    let (mut project, _) = templates::instantiate("blank", "demo").unwrap();
+    let page = &mut project.pages[0];
+    page.blocks.clear();
+    page.blocks.push(Block {
+        id: "blk_btn".into(),
+        block_type: "button".into(),
+        props: serde_json::json!({
+            "label": "点我", "href": "#", "style": "primary", "align": "free",
+            "freeX": 30, "freeY": -12,
+            "boxBg": "#ff6699", "boxPadding": 18, "boxRadius": 16,
+            "btnWidth": 220, "btnHeight": 56,
+            "boxBorder": "2px dashed #4fb8dc", "boxShadow": true,
+            "color": "#ffffff", "fontSize": 18,
+            "boxMarginTop": 10, "boxMarginBottom": 14
+        }),
+    });
+    page.blocks.push(Block {
+        id: "blk_head".into(),
+        block_type: "heading".into(),
+        props: serde_json::json!({
+            "text": "自由标题", "color": "#123456", "fontSize": 40,
+            "align": "center", "freeX": 5, "freeY": 6
+        }),
+    });
+    let html = render::render_page_html(&project, &project.pages[0]);
+    // 按钮：section 只保留间距与自由位移，外观 / 宽高 / 文字样式直接作用在按钮上
+    assert!(html.contains("class=\"block block-button align-left reveal\""));
+    assert!(html.contains("style=\"margin-top:10px;margin-bottom:14px;transform:translate(30px,-12px);position:relative;z-index:2;\""));
+    assert!(html.contains("<a class=\"btn btn-primary\" href=\"#\" style=\"background:#ff6699;padding:18px;border-radius:16px;width:220px;height:56px;box-shadow:0 12px 32px rgba(20,40,60,.16);border:2px dashed #4fb8dc;color:#ffffff;font-size:18px;\">"));
+    // 普通区块：文字颜色 + 字号
+    assert!(html.contains("<h2 class=\"heading\" style=\"color:#123456;font-size:40px\">自由标题</h2>"));
+    // 非 free 的 align 不会输出 transform
+    assert!(!html.contains("transform:translate(5px,6px)"));
+    assert!(html.contains("data-block-type=\"button\""));
+    assert!(html.contains("data-free=\"1\""));
+}
+
 // ---------------------------------------------------------------------------
 // FFI（供 .NET WPF 前端调用）
 // ---------------------------------------------------------------------------
