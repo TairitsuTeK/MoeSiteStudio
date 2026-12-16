@@ -102,14 +102,14 @@ public partial class EditorView
         {
             e.Effects = DragDropEffects.Move;
             e.Handled = true;
-            ShowDropLine(DropIndexFor(e.GetPosition(_blockListPanel).Y));
+            ShowDropLine(DropRowIndexFor(e.GetPosition(_blockListPanel).Y));
             return;
         }
         if (IsInBlockList(e))
         {
             e.Effects = DragDropEffects.Copy;
             e.Handled = true;
-            ShowDropLine(DropIndexFor(e.GetPosition(_blockListPanel).Y));
+            ShowDropLine(DropRowIndexFor(e.GetPosition(_blockListPanel).Y));
             return;
         }
         HideDropLine();
@@ -127,7 +127,7 @@ public partial class EditorView
         {
             if (IsInBlockList(e))
             {
-                var idx = DropIndexFor(e.GetPosition(_blockListPanel).Y);
+                var idx = DropBlockIndexFor(e.GetPosition(_blockListPanel).Y);
                 HideDropLine();
                 e.Handled = true;
                 Diag.Log("drop blocklist(root): " + type + " idx=" + idx);
@@ -149,7 +149,7 @@ public partial class EditorView
             var from = raw is int i ? i : (raw is string s && int.TryParse(s, out var parsed) ? parsed : -1);
             if (from >= 0)
             {
-                var idx = DropIndexFor(e.GetPosition(_blockListPanel).Y);
+                var idx = DropBlockIndexFor(e.GetPosition(_blockListPanel).Y);
                 HideDropLine();
                 e.Handled = true;
                 Diag.Log("reorder blocklist(root): " + from + " -> " + idx);

@@ -1085,6 +1085,229 @@ body:not(.fx-none) .align-center h1.heading::after {
   opacity: 1;
 }
 
+/* —— 按钮交互：可视化点击逻辑 / 点击动画 —— */
+[hidden] {
+  display: none !important;
+}
+
+body.fx-dark {
+  --bg: #111827;
+  --bg-rgb: 17, 24, 39;
+  --surface: #1b2537;
+  --surface-rgb: 27, 37, 55;
+  --text: #eef5ff;
+  --text-rgb: 238, 245, 255;
+  --muted: #a8bad6;
+  --muted-rgb: 168, 186, 214;
+}
+body.fx-dark .site-header-inner {
+  background: rgba(var(--surface-rgb), 0.82);
+  border-color: rgba(var(--primary-rgb), 0.3);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+body.fx-dark .card {
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.42), 0 0 0 1px rgba(var(--primary-rgb), 0.18);
+  border-color: rgba(var(--primary-rgb), 0.22);
+}
+
+.fx-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 28px;
+  transform: translate(-50%, 14px);
+  z-index: 2147483000;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: rgba(22, 36, 48, 0.92);
+  color: #ffffff;
+  font: 600 13px/1.4 "Microsoft YaHei UI", "Segoe UI", sans-serif;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+  opacity: 0;
+  transition: opacity 0.22s ease, transform 0.22s ease;
+  pointer-events: none;
+  max-width: 80vw;
+  text-align: center;
+}
+.fx-toast.is-show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.btn.fx-btn-bounce {
+  animation: fxBtnBounce 0.65s cubic-bezier(0.28, 0.84, 0.42, 1);
+}
+@keyframes fxBtnBounce {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  25% {
+    transform: translateY(-12px) scale(1.03);
+  }
+  50% {
+    transform: translateY(0) scale(0.98);
+  }
+  70% {
+    transform: translateY(-5px) scale(1.01);
+  }
+  85% {
+    transform: translateY(0);
+  }
+}
+.btn.fx-btn-shake {
+  animation: fxBtnShake 0.55s ease;
+}
+@keyframes fxBtnShake {
+  0%,
+  100% {
+    transform: translateX(0) rotate(0);
+  }
+  15% {
+    transform: translateX(-7px) rotate(-1.5deg);
+  }
+  30% {
+    transform: translateX(6px) rotate(1.5deg);
+  }
+  45% {
+    transform: translateX(-5px) rotate(-1deg);
+  }
+  60% {
+    transform: translateX(4px) rotate(1deg);
+  }
+  80% {
+    transform: translateX(-2px);
+  }
+}
+.btn.fx-btn-pulse {
+  animation: fxBtnPulse 0.6s ease;
+}
+@keyframes fxBtnPulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.12);
+  }
+  65% {
+    transform: scale(0.96);
+  }
+}
+.btn.fx-btn-spin {
+  animation: fxBtnSpin 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes fxBtnSpin {
+  from {
+    transform: rotate(0) scale(1);
+  }
+  60% {
+    transform: rotate(300deg) scale(1.06);
+  }
+  to {
+    transform: rotate(360deg) scale(1);
+  }
+}
+.btn.fx-btn-swing {
+  animation: fxBtnSwing 0.7s ease;
+  transform-origin: 50% 10%;
+}
+@keyframes fxBtnSwing {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  20% {
+    transform: rotate(9deg);
+  }
+  40% {
+    transform: rotate(-8deg);
+  }
+  60% {
+    transform: rotate(5deg);
+  }
+  80% {
+    transform: rotate(-3deg);
+  }
+}
+
+.fx-btn-tint {
+  position: fixed;
+  z-index: 2147482996;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.fx-ripple {
+  position: fixed;
+  z-index: 2147482998;
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+  border-radius: 50%;
+  border: 3px solid var(--fx-color, var(--primary));
+  pointer-events: none;
+  animation: fxRipple 0.65s ease-out forwards;
+}
+@keyframes fxRipple {
+  0% {
+    opacity: 0.85;
+    transform: scale(0.4);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(7);
+  }
+}
+
+.fx-burst {
+  position: fixed;
+  z-index: 2147482997;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.fx-burst-particle {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 2px;
+  background: var(--fx-color, #ff6fa5);
+  animation: fxBurst 0.95s cubic-bezier(0.16, 0.72, 0.3, 1) var(--fx-delay, 0s) forwards;
+}
+.fx-burst-hearts .fx-burst-particle {
+  width: auto;
+  height: auto;
+  margin: 0;
+  background: transparent;
+  color: var(--fx-color, #ff6fa5);
+  font-size: var(--fx-size, 16px);
+  line-height: 1;
+  border-radius: 0;
+}
+.fx-burst-stars .fx-burst-particle {
+  border-radius: 0;
+  clip-path: polygon(50% 0, 61% 38%, 100% 50%, 61% 62%, 50% 100%, 39% 62%, 0 50%, 39% 38%);
+}
+@keyframes fxBurst {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(0) scale(0.4);
+  }
+  12% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--fx-dx, 0), var(--fx-dy, -60px)) rotate(var(--fx-rot, 180deg)) scale(1);
+  }
+}
+
 /* —— 无障碍：用户偏好减少动效时关闭动画 —— */
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -1120,4 +1343,157 @@ body:not(.fx-none) .align-center h1.heading::after {
   .fx-cursor-glow {
     display: none;
   }
+  .btn[class*="fx-btn-"],
+  .fx-ripple,
+  .fx-burst-particle {
+    animation: none !important;
+  }
+  .fx-toast {
+    transition: none;
+  }
 }
+
+/* —— 组件专属可视化交互（萌站积木按组件定制的动作） —— */
+.fx-retyping::after {
+  content: "▍";
+  margin-left: 2px;
+  color: var(--primary);
+  animation: fx-caret 0.8s step-end infinite;
+}
+.heading.fx-text-rainbow {
+  display: inline-block;
+  background: linear-gradient(90deg, #ff6fa5, #8b7cff, #35b7d8, #ffb703, #ff6fa5);
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+  animation: fx-gradient-shift 4s linear infinite;
+}
+.heading.fx-text-glow {
+  animation: fxTextGlow 1.8s ease-in-out infinite;
+}
+@keyframes fxTextGlow {
+  0%,
+  100% {
+    text-shadow: 0 0 0 transparent;
+  }
+  50% {
+    text-shadow: 0 0 18px rgba(var(--primary-rgb), 0.85), 0 0 32px rgba(var(--accent-rgb), 0.5);
+  }
+}
+.paragraph.fx-para-mark {
+  background: linear-gradient(transparent 55%, rgba(255, 214, 102, 0.68) 0);
+  border-radius: 4px;
+  padding: 0 2px;
+}
+img.fx-img-blur {
+  filter: blur(5px);
+  transition: filter 0.35s ease;
+}
+.card.fx-card-glow {
+  animation: fxCardGlow 1.8s ease-in-out infinite;
+}
+@keyframes fxCardGlow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 2px rgba(var(--primary-rgb), 0.35), 0 0 24px rgba(var(--primary-rgb), 0.4);
+  }
+  50% {
+    box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.5), 0 0 42px rgba(var(--accent-rgb), 0.55);
+  }
+}
+.card.fx-card-collapsed .card-text {
+  display: none;
+}
+.divider-line.fx-divider-glow {
+  box-shadow: 0 0 12px rgba(var(--primary-rgb), 0.85);
+  filter: brightness(1.2);
+}
+.quote.fx-quote-glow {
+  box-shadow: 0 0 26px rgba(var(--primary-rgb), 0.38);
+  transition: box-shadow 0.35s ease;
+}
+pre.fx-code-wrap {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.link-pills.fx-links-dim .link-pill {
+  opacity: 0.45;
+  filter: saturate(0.5);
+  transition: opacity 0.25s ease, filter 0.25s ease, transform 0.25s ease;
+}
+.link-pills.fx-links-dim .link-pill:hover {
+  opacity: 1;
+  filter: none;
+  transform: translateY(-2px);
+}
+.fx-spacer-breathe .spacer {
+  animation: fxSpacerBreathe 1.8s ease-in-out infinite;
+  transform-origin: top center;
+}
+@keyframes fxSpacerBreathe {
+  0%,
+  100% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scaleY(1.6);
+    opacity: 0.65;
+  }
+}
+.solid-colorbox.fx-bg-pulse {
+  animation: fxBgPulse 1.8s ease-in-out infinite;
+}
+@keyframes fxBgPulse {
+  0%,
+  100% {
+    filter: brightness(1);
+    transform: scale(1);
+  }
+  50% {
+    filter: brightness(1.18) saturate(1.25);
+    transform: scale(1.015);
+  }
+}
+.solid-colorbox.fx-color-flow {
+  background-size: 300% 300% !important;
+  animation: fxColorFlow 5s ease infinite;
+}
+@keyframes fxColorFlow {
+  0%,
+  100% {
+    filter: hue-rotate(0deg);
+  }
+  50% {
+    filter: hue-rotate(80deg) saturate(1.3);
+  }
+}
+
+/* —— 自定义特效区块 & 粒子运行时 —— */
+.block-effect.effect-custom .fx-custom,
+.fx-custom {
+  position: relative;
+  min-height: 56px;
+  pointer-events: none;
+}
+.fx-custom-layer {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 2147482000;
+}
+.fx-cp {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  font-weight: 700;
+  pointer-events: none;
+  user-select: none;
+  will-change: transform, opacity;
+}
+

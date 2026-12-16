@@ -545,6 +545,21 @@ pub fn render_block(block: &Block, project: &Project) -> String {
     if block.prop_str_or("align", "") == "free" {
         extra_attrs.push_str(" data-free=\"1\"");
     }
+    // 组件积木逻辑（WPF 积木编辑器编译生成的 JS）：由 site.js 按触发方式执行
+    let interaction_js = block.prop_str_or("interactionJs", "");
+    let interaction_js = interaction_js.trim();
+    if !interaction_js.is_empty() {
+        let on = match block.prop_str_or("interactionTrigger", "click").as_str() {
+            "load" => "load",
+            "visible" => "visible",
+            _ => "click",
+        };
+        extra_attrs.push_str(&format!(
+            " data-interaction=\"{}\" data-interaction-on=\"{}\"",
+            html_escape(interaction_js),
+            on
+        ));
+    }
     format!(
         "<section class=\"{}\"{attrs}{style_attr}{extra_attrs}>{inner}</section>",
         html_escape(&classes)
@@ -791,10 +806,79 @@ fn render_button_inner(block: &Block, project: &Project) -> (String, String) {
     } else {
         ""
     };
-    // 按钮 JS 逻辑：写在 onclick 里；当没有真实跳转目标（href 为 #）时自动阻止跳回顶部
+    // 按钮交互：优先执行「完全自定义 JS」；留空时输出可视化点击逻辑 / 点击动画的数据属性，由站点脚本统一处理
     let js = block.prop_str_or("js", "");
     let js = js.trim();
+    let mut behavior_attrs = String::new();
     let onclick_attr = if js.is_empty() {
+        let action = block.prop_str_or("action", "none");
+        let action = action.trim();
+        if BUTTON_ACTIONS.contains(&action) && action != "none" {
+            behavior_attrs.push_str(&format!(" data-btn-action=\"{}\"", html_escape(action)));
+            let action_text = block.prop_str_or("actionText", "");
+            let action_text = action_text.trim();
+            if !action_text.is_empty() {
+                behavior_attrs.push_str(&format!(
+                    " data-btn-action-text=\"{}\"",
+                    html_escape(action_text)
+                ));
+            }
+            let action_target = block.prop_str_or("actionTarget", "");
+            let action_target = action_target.trim();
+            if !action_target.is_empty() {
+                behavior_attrs.push_str(&format!(
+                    " data-btn-target=\"{}\"",
+                    html_escape(action_target)
+                ));
+            }
+        }
+        let anim = block.prop_str_or("anim", "none");
+        let anim = anim.trim();
+        if BUTTON_ANIMS.contains(&anim) && anim != "none" {
+            behavior_attrs.push_str(&format!(" data-btn-anim=\"{}\"", html_escape(anim)));
+            if let Some(color) = inline_color(&block.prop_str_or("animColor", "")) {
+                behavior_attrs.push_str(&format!(
+                    " data-btn-anim-color=\"{}\"",
+                    html_escape(&color)
+                ));
+            }
+        }
+        // 本体运动（颜色 / 大小 / 位置）：可单独或组合勾选，由站点脚本用 Web Animations API 合成播放
+        if block.prop_bool_or("motionColor", false) {
+            let color = inline_color(&block.prop_str_or("motionColorValue", ""))
+                .unwrap_or_else(|| "#ffb703".to_string());
+            let ms = prop_int(block, "motionColorMs").unwrap_or(650).clamp(150, 2000);
+            behavior_attrs.push_str(&format!(
+                " data-motion-color=\"{}\" data-motion-color-ms=\"{}\"",
+                html_escape(&color),
+                ms
+            ));
+        }
+        if block.prop_bool_or("motionSize", false) {
+            let scale = prop_int(block, "motionScale").unwrap_or(118).clamp(105, 160);
+            let ms = prop_int(block, "motionSizeMs").unwrap_or(500).clamp(100, 2000);
+            behavior_attrs.push_str(&format!(
+                " data-motion-scale=\"{}\" data-motion-scale-ms=\"{}\"",
+                scale, ms
+            ));
+        }
+        if block.prop_bool_or("motionPos", false) {
+            let raw_dir = block.prop_str_or("motionMove", "bounce");
+            let dir = match raw_dir.trim() {
+                "shake" => "shake",
+                "up" => "up",
+                "down" => "down",
+                "left" => "left",
+                "right" => "right",
+                _ => "bounce",
+            };
+            let dist = prop_int(block, "motionDistance").unwrap_or(12).clamp(2, 60);
+            let ms = prop_int(block, "motionPosMs").unwrap_or(500).clamp(100, 2000);
+            behavior_attrs.push_str(&format!(
+                " data-motion-move=\"{}\" data-motion-distance=\"{}\" data-motion-move-ms=\"{}\"",
+                dir, dist, ms
+            ));
+        }
         String::new()
     } else {
         let mut code = js.to_string();
@@ -812,7 +896,7 @@ fn render_button_inner(block: &Block, project: &Project) -> (String, String) {
     (
         format!("block-button {align} reveal"),
         format!(
-            "<a class=\"btn btn-{style}\" href=\"{}\"{target}{onclick_attr}{anchor_style}><span class=\"btn-label\">{}</span><span class=\"btn-arrow\" aria-hidden=\"true\">→</span></a>",
+            "<a class=\"btn btn-{style}\" href=\"{}\"{target}{behavior_attrs}{onclick_attr}{anchor_style}><span class=\"btn-label\">{}</span><span class=\"btn-arrow\" aria-hidden=\"true\">→</span></a>",
             html_escape(&href),
             html_escape(label.trim())
         ),
@@ -1154,6 +1238,24 @@ fn render_effect_inner(block: &Block) -> (String, String) {
             "block-effect effect-fixed effect-cursor-glow reveal".to_string(),
             "<div class=\"fx-cursor-glow\" data-fx-effect=\"cursor-glow\" aria-hidden=\"true\"></div>".to_string(),
         ),
+        "custom" => {
+            let cfg = block.prop_str_or("fxConfig", "");
+            let cfg = cfg.trim();
+            if cfg.is_empty() {
+                (
+                    "block-effect effect-custom reveal".to_string(),
+                    "<div class=\"fx-custom\" data-fx-effect=\"custom\" aria-hidden=\"true\"></div>".to_string(),
+                )
+            } else {
+                (
+                    "block-effect effect-custom reveal".to_string(),
+                    format!(
+                        "<div class=\"fx-custom\" data-fx-effect=\"custom\" data-fx-config=\"{}\" aria-hidden=\"true\"></div>",
+                        html_escape(cfg)
+                    ),
+                )
+            }
+        }
         _ => (
             "block-effect effect-typewriter reveal".to_string(),
             format!(

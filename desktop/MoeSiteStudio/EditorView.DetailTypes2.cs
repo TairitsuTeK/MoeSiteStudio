@@ -1,4 +1,5 @@
 using System.Text.Json.Nodes;
+using System.Windows;
 using System.Windows.Controls;
 
 namespace MoeSiteStudio;
@@ -73,13 +74,60 @@ public partial class EditorView
     {
         var opts = new List<(string, string)>();
         foreach (var eff in Effects) opts.Add((eff.Id, eff.Label));
-        return new()
+        foreach (var preset in FxPresetStore.All) opts.Add(("custom:" + preset.Id, "自定义：" + preset.Name));
+        var current = J.S(p, "effect", "typewriter");
+        var currentVal = current == "custom" ? "custom:" + J.S(p, "fxPresetId") : current;
+        var hasCurrent = false;
+        foreach (var (v, _) in opts) if (v == currentVal) { hasCurrent = true; break; }
+        if (!hasCurrent)
         {
-            Tab("效果",
-                Ui.Field("特效类型", Ui.Combo(J.S(p, "effect", "typewriter"), opts.ToArray(), v => PatchProp("effect", v))),
-                Ui.Field("文字内容（文字类特效使用）", TxtField(J.S(p, "text"), t => PatchProp("text", t), true, 64),
-                    "打字机文字 / 流光渐变文字 / 漂浮卡片会显示这里的文字；飘落花瓣 / 闪烁星光 / 鼠标光晕会忽略此项")),
+            currentVal = current == "custom" ? "custom:" : current;
+            opts.Add((currentVal, current == "custom" ? "自定义：" + J.S(p, "fxName", "未命名预设") : "打字机文字"));
+        }
+        var fields = new List<UIElement>
+        {
+            Ui.Field("特效类型", Ui.Combo(currentVal, opts.ToArray(), ApplyEffectKind)),
         };
+        if (current == "custom")
+        {
+            var info = Ui.Text($"当前使用自定义特效预设「{J.S(p, "fxName", "未命名预设")}」。可以在左侧效果库或任意组件「可视化交互 → 特效」积木里继续调用；要修改效果可到效果库右键该预设选择「编辑预设」。", 11.5, Ui.BrMuted, wrap: true);
+            fields.Add(info);
+        }
+        else
+        {
+            fields.Add(Ui.Field("文字内容（文字类特效使用）", TxtField(J.S(p, "text"), t => PatchProp("text", t), true, 64),
+                "打字机文字 / 流光渐变文字 / 漂浮卡片会显示这里的文字；飘落花瓣 / 闪烁星光 / 鼠标光晕会忽略此项"));
+        }
+        return new() { Tab("效果", fields.ToArray()) };
+    }
+
+    private void ApplyEffectKind(string value)
+    {
+        var block = BlockById(_blockId);
+        if (block == null) return;
+        var p = PropsOf(block);
+        if (value != null && value.StartsWith("custom:", StringComparison.Ordinal))
+        {
+            var preset = FxPresetStore.Find(value.Substring(7));
+            if (preset == null) return;
+            p["effect"] = "custom";
+            p["fxPresetId"] = preset.Id;
+            p["fxName"] = preset.Name;
+            p["fxConfig"] = FxPresetStore.CompactConfig(preset.Config);
+            p["text"] = "";
+        }
+        else
+        {
+            p["effect"] = value ?? "typewriter";
+            p.Remove("fxPresetId");
+            p.Remove("fxName");
+            p.Remove("fxConfig");
+        }
+        MarkDirty();
+        UpdateRowSummary(_blockId);
+        RefreshDetailKeepTabIfOpen();
+        _previewTimer.Stop();
+        _previewTimer.Start();
     }
 
     private static CodeEditor.CodeLang CodeLangOf(string language)

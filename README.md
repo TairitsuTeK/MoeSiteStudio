@@ -1,17 +1,17 @@
-# 萌站工坊 · MoeSite Builder
+﻿# 萌站工坊 · MoeSite Builder
 
 > 不用写代码，把可爱的小站搭出来。 🌸
 
 面向普通用户的**本地个人网站制造器**（Windows 桌面应用，清透的**水色系**二次元界面）。通过图形化界面选择模板（或从空白模板开始）、修改文字和图片、添加基础组件并实时预览，完成后一键导出为纯静态网站（HTML / CSS / JS），可以直接在浏览器里打开。所有数据保存在本地文件夹中，**不需要登录，也不依赖任何云端服务**。
 
-> **当前主版本：`desktop/MoeSiteStudio` —— .NET 10 WPF 原生界面 + Rust 核心 DLL（单 exe，前端完全由 .NET 控件渲染，不使用 XAML / 网页页面）。** 旧的 Tauri 2 + Preact/Web 前端版本（`src/`、`src-tauri/src`、`package.json` 等）仍保留在仓库中作为参考（见文末「旧版：Tauri + Web 前端」）。
+> **当前版本：`desktop/MoeSiteStudio` —— .NET 10 WPF 原生界面 + Rust 核心 DLL（单 exe，界面完全由 .NET 控件渲染，不使用 XAML / 网页页面）。** 旧版 Tauri + Preact/Web 前端及其壳代码已移除，仅保留 Rust 核心 `src-tauri/core`。
 
 ---
 
 ## 🖥️ 当前主版本：.NET WPF 桌面版（`desktop/MoeSiteStudio`）
 
 - **界面**：纯 C# 代码构建的 WPF 原生控件（水色系配色，首页看板娘为 WPF 矢量图形「云朵星灵」并带有漂浮 / 眨眼 / 星光动画），**不使用任何 HTML / XAML / 本地网页来渲染应用界面**，不需要 localhost 开发服务器。窗口采用**自绘无边框设计 + Windows 11 风格适配**：DWM 圆角窗口、深浅色 DWM 属性、原生最小化 / 最大化动画、Segoe Fluent Icons 窗口按钮、页面切换淡入动画；输入框、下拉框、勾选框、标签页、列表、滑动条、滚动条、提示等控件全部使用统一的现代圆角样式（不再混用 Win7 / Win10 原生控件）；所有按钮与卡片在鼠标悬停时都有缩放 / 上浮动画。
-- **组件库**：16 种组件——标题、段落、图片、按钮、卡片、分隔线、**列表、引用、代码块、视频、链接组、相册、间距、纯色背景**、自定义 HTML；组件既可点击添加，也可从组件库**拖拽到结构列表的任意位置**插入，列表内可拖拽排序。左侧面板顶部有 **「🧩 组件库 / ✨ 效果库」标签页**，点击切换；效果库内置打字机文字、流光渐变文字、漂浮卡片、飘落花瓣、闪烁星光、鼠标光晕 6 种特效，同样支持点击 / 拖拽添加。
+- **组件库**：16 种组件——标题、段落、图片、按钮、卡片、分隔线、**列表、引用、代码块、视频、链接组、相册、间距、纯色背景**、自定义 HTML；组件既可点击添加，也可从组件库**拖拽到结构列表的任意位置**插入，列表内可拖拽排序。左侧面板顶部有 **「🧩 组件库 / ✨ 效果库」标签页**，点击切换；效果库内置打字机文字、流光渐变文字、漂浮卡片、飘落花瓣、闪烁星光、鼠标光晕 6 种特效，同样支持点击 / 拖拽添加；效果库顶部还有「创建特效」入口，可用积木搭建自定义特效并保存为预设。切换到「效果库」时，下方列表自动从「页面结构」切换为「页面效果」（只列出当前页面的特效区块，同样支持单击 / 双击编辑与拖拽排序）。
 - **后端**：Rust `moesite-core` 编译为 `moesite_core.dll`（`cdylib`），通过单一 C ABI 入口 `moesite_call(method, payload)` 供 .NET `DllImport` 调用；文件读写、校验、模板、渲染、导出、本地预览服务、最近项目全部在 Rust 中完成。
 - **纯 exe**：`dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:IncludeAllContentForSelfExtract=true` 生成一个 `MoeSiteStudio.exe`（自包含 .NET 运行时，Rust DLL 与 WebView2 加载器一起内嵌），不需要安装。
 - **预览**：只有中间预览区嵌入 WebView2，显示 Rust 渲染出的真实本地静态网页（`http://127.0.0.1:随机端口`，仅本机回环，不访问互联网）；**预览与导出共用同一套渲染函数**，所见即所得。
@@ -26,8 +26,9 @@
 | 外观 · 按区块适配 | 「外观」按区块类型显示真正生效的设置：分隔线仅显示最大宽度 + 上下间距；间距区块仅显示上下间距；图片隐藏外层圆角（使用图片自身圆角）；无背景 / 边框 / 阴影的普通区块不显示无效果的「圆角大小」滑块（添加背景、边框或阴影后自动出现）；**卡片始终显示「卡片圆角」滑块，直接作用于卡片本身**（默认 24px，设为 0px 即为直角）；按钮的外观直接作用于按钮本身（颜色、圆角、内边距、边框、阴影、宽高，默认圆角 24px 且设为 0px 即为直角）；边框改为**下拉选择样式（无 / 实线 / 虚线 / 点线 / 双线）+ 粗细滑块 + 颜色选择器**，不再需要手写 CSS |
 | 基础设置增强 | 对齐方式改为**下拉展开栏**并新增「**不对齐**」：选择后可直接在预览中按住组件拖到任意位置（写回 `freeX / freeY`，通过 `transform: translate` 实现，不影响其它区块排版）；含文字组件（标题/段落/卡片/列表/引用/按钮/链接组）新增**字体颜色、字体大小**；按钮新增**按钮颜色、文字颜色、字号、按钮宽度、按钮高度** |
 | 按钮直接缩放 | 按钮区块的缩放手柄直接围绕按钮本身显示与拖动（拖边线 / 底边 / 右下角调整按钮宽高 `btnWidth / btnHeight`），外观与尺寸样式都写在按钮 `<a>` 上，**不再在按钮外围套一个框**；按钮文字居中，导出效果与预览一致 |
-| 按钮 JS 逻辑 | 按钮新增「**JS 逻辑**」标签（以及基础设置里的输入框）：填写点击按钮时执行的 JavaScript（支持高亮 / 补全代码编辑器），渲染为 `onclick`；当跳转地址为 `#` 或为空时自动附加 `return false` 防止页面跳回顶部，填写真实链接时保留正常跳转 |
 | 纯色背景 / 效果库 | 组件库新增「**纯色背景**」区块（可调背景颜色、高度、圆角）；组件库顶部独立出「**效果库**」标签页（点击切换），内置 6 种可添加的特效区块：打字机文字、流光渐变文字、漂浮卡片、飘落花瓣、闪烁星光、鼠标光晕，导出与预览共用同一套 CSS / JS 渲染 |
+| 可视化交互（萌站积木） | **每个组件都有自己专属的「可视化交互」标签**（按钮不再单独保留旧的「点击交互」标签，仅保留积木交互）：原生 WPF 自研积木编辑器（自有品牌配色与圆角积木，无网页、无第三方积木库，与软件数据模型 / 预览 / 导出高度耦合）。事件帽与徽章按组件定制（如「当这个标题 · 标题专属」「当这张图片」「当这个按钮」「当这张卡片」……），选择被点击 / 页面加载完成 / 滚动到可见；左侧默认是**组件专属积木分类**（标题打字机重播 / 彩虹流光 / 发光、段落荧光高亮 / 放大强调、图片放大还原 / 旋转 / 3D 翻转 / 抖动 / 模糊 / 换图、按钮复制按钮文字 / 弹跳 / 跳转等、卡片改标题正文 / 3D 翻转 / 倾斜 / 发光 / 展开收起、分隔线伸展 / 流光、列表逐项亮起 / 追加项、引用复制 / 打字机 / 发光、代码复制 / 自动换行 / 高亮闪烁、视频播放暂停 / 静音 / 重播 / 倍速 / 全屏、链接逐个跳动 / 聚焦、相册放大 / 翻转 / 打乱、间距切换 / 呼吸、纯色背景换色 / 闪烁 / 流光、特效重播 / 隐藏、HTML 替换 / 隐藏），另有共享的运动 / 特效 / 控制分类；支持**点击或拖拽**添加；工作区支持**按住积木任意空白处拖动排序、拖入「重复」积木嵌套、选中「重复」后点击左侧积木加入其中**，以及上移 / 下移 / 删除、内联参数编辑（文字、选择器、颜色、数值、下拉）；积木宽度随内容文字自适应（不再拉满整行），拖动时残影显示**完整积木外观**（含参数与嵌套子积木）。画布支持**缩放**（顶部 − / 100% / ＋ / 重置，以及 Ctrl+滚轮缩放 50%–200%）。积木以结构化 JSON 存入组件 `interactionBlocks`，实时编译为调用站点内置 `MoeSite.*` 运行时的 JS 存入 `interactionJs`，随组件一起渲染与导出；可勾选「查看生成的 JS」 |
+| 自定义特效工作台 | 在「效果库 → 创建特效」打开专门为创建特效服务的萌站积木工作台，全部用积木配置：**📍 位置**（元素本身 / 点击位置 / 跟随鼠标 / 屏幕中心 / 页面顶部 / 随机位置 / 指定元素选择器）、**💫 运动**（向上飘 / 向下落 / 向外扩散 / 向内汇聚 / 左右摆动 / 旋转飞舞 / 上下弹跳 / 随机飘散 + 幅度）、**🔥 强度**（1–10 级，影响粒子数量 / 大小 / 幅度）、**⚡ 速度**（0.2–4 倍）、**✨ 粒子**（星星 / 花瓣 / 爱心 / 彩纸 / 圆点 / 雪花 / 气泡 + 数量 + 颜色，可叠加多层粒子）。工作台顶部可填写预设名称并「保存为预设」（本机 `%LOCALAPPDATA%\MoeSiteStudio\fx-presets.json`，支持从效果库右键编辑 / 删除）；预设会出现在效果库列表里（点击 / 拖拽直接添加为自定义特效区块，随页面按预设持续播放），也会出现在**任意组件的「可视化交互 → 特效」积木分类**中（编译为 `MoeSite.customFx(el, 配置, event)`，在点击位置 / 元素上触发），效果区块的详细设置里也可以切换调用自定义预设 |
 | 快捷键删除 | 选中组件后按 **Delete** 键即可删除（预览中由编辑桥捕获，WPF 界面中由根节点捕获；输入文字、代码编辑器或下拉框内不会误触发） |
 | 页面右键菜单 | 页面标签的「✎ 重命名」按钮已移除，改为**右键点击页面标签**弹出圆角菜单进行重命名 / 删除；未保存退出提示改为自绘现代化圆角确认窗口（保存并退出 / 直接退出 / 继续编辑，支持 Esc 取消、Enter 保存） |
 | 拖入动画 | 从组件库拖动组件到预览页面上时，页面内出现跟随指针的「松手添加组件」气泡与页面末尾的动画插入线，靠近上下边缘自动滚动；松手添加后新组件播放弹入动画并自动选中 |
@@ -83,8 +84,8 @@ desktop/MoeSiteStudio/
 ├─ CodeEditor.cs             # 现代代码编辑器（AvalonEdit：语法高亮 / 行号 / 自动缩进 / 括号配对 / 查找 / 代码补全）
 ├─ EditorView*.cs            # 编辑器（按职责拆成多个 partial 文件）：
 │   ├─ EditorView.cs         #   字段与整体布局（顶栏 / 三栏）、快照与停用
-│   ├─ EditorView.Model.cs   #   14 种区块元数据、默认值、摘要
-│   ├─ EditorView.Panels.cs  #   顶栏、页面标签、组件库（拖拽添加）、结构列表（双击详细设置/拖拽排序）、区块增删改
+│   ├─ EditorView.Model.cs   #   16 种区块 + 6 种效果库特效元数据、默认值、摘要
+│   ├─ EditorView.Panels.cs  #   顶栏、页面标签（右键重命名）、组件库/效果库标签页（点击或拖拽添加）、结构列表（双击详细设置/拖拽排序）、区块增删改与 Delete 删除
 │   ├─ EditorView.Preview.cs #   WebView2 预览、同步、编辑桥消息（选中/内联文字/双击）、保存、导出、校验弹层
 │   ├─ EditorView.Workspace*.cs  # 中间工作区：预览页 ↔ 详细设置页 + 底部标签栏（中键关闭）
 │   ├─ EditorView.Basic*.cs  #   右侧「组件基础」设置面板（单击组件时显示）
@@ -92,7 +93,7 @@ desktop/MoeSiteStudio/
 │   ├─ EditorView.Fields*.cs #   字段工厂（文本框/颜色/图片/链接/分段/代码编辑器）
 │   ├─ EditorView.Site.cs    #   右侧「站点设置」（页头页脚开关、主题预设、配色、字体动效、自定义 CSS/JS 代码编辑器）
 ├─ ExportDialog.cs           # 导出对话框（文件列表 / 打开文件夹 / 浏览器打开）
-├─ Dialogs.cs                # 确认、输入框、颜色选择器
+├─ Dialogs.cs                # 确认、输入框、颜色选择器、现代化未保存退出确认窗口
 ├─ Bridge.cs                 # 注入预览页面的编辑桥 JS（仅预览生效，导出不含）
 ├─ BridgeDrag.cs             # 注入预览页面的「直接拖动排序 / 自由拖动 / 按钮与区块手柄缩放」JS（仅预览生效，导出不含）
 ├─ L.cs / L.En*.cs           # 界面多语言（简体中文 / English）与英文字典
@@ -100,7 +101,7 @@ desktop/MoeSiteStudio/
 ├─ EditorView.CssCode.cs     # 「CSS代码」标签：合成当前区块 CSS
 ├─ EditorView.CssParse.cs    # 「CSS代码」修改解析并同步回区块属性
 ├─ Core.cs                   # FFI 封装、JSON 工具、诊断日志
-├─ Ui.cs / Ui.Styles*.cs     # 水色/深色主题画刷（切换时重建）、悬停 / 淡入动画工具、现代圆角控件样式（TextBox/CheckBox/ComboBox/TabControl/ListBox/ToolTip/ScrollBar/Slider 等）
+├─ Ui.cs / Ui.Styles*.cs     # 水色/深色主题画刷（切换时重建）、悬停 / 淡入动画工具、现代圆角控件样式（TextBox/CheckBox/ComboBox/TabControl/ListBox/ToolTip/ContextMenu/ScrollBar/Slider 等）
 └─ GlobalUsings.cs
 
 release/                      # dotnet publish 单文件产物（MoeSiteStudio.exe，git 忽略）
@@ -114,332 +115,7 @@ src-tauri/core/
 
 ---
 
-## 🗂️ 旧版：Tauri + Web 前端（保留参考）
-
-以下内容描述的是上一代 Tauri 2 + Preact/TypeScript 前端版本（`src/`、`src-tauri/src` 等），其 Rust 核心 `src-tauri/core` 仍被桌面版直接复用（并新增了 FFI、自定义代码/HTML 区块、页头页脚开关等功能）。
-
----
-
-## ✨ 功能特性（第一版）
-
-| 模块 | 说明 |
-| --- | --- |
-| 项目管理 | 新建（从模板）、打开已有项目、保存（`Ctrl+S`）、最近打开列表（最多 10 个，存于应用配置目录 `recent.json`）。项目文件夹包含 `project.json`、`assets/` 和 `export/` |
-| 区块组件 | 标题、段落、图片、按钮、卡片、分隔线。采用**上下排列的有序区块列表**，支持新增、删除、复制、上移 / 下移（第一版不做自由拖拽） |
-| 编辑界面 | 左侧：组件库 + 页面区块列表；中间：实时预览（仿浏览器外框，支持桌面 / 手机宽度切换与刷新）；右侧：区块属性面板 + 站点设置 |
-| 实时预览 | 由 Rust 在 `127.0.0.1` 随机端口启动本地临时静态服务，编辑器 iframe 直接加载渲染结果。**预览与导出共用同一套渲染函数**，所见即所得；编辑后约 0.3 秒自动刷新，并保持滚动位置 |
-| 模板系统 | 4 个内置模板：🌸 樱色个人主页（双页面）、🌙 星夜作品集（深色星夜）、🍀 薄荷小介绍（一页式）以及 📄 **空白模板**（初始就是一张**纯白空白页**：没有页头、页脚、装饰和任何预设区块；添加区块后依然保持纯白、不会冒出导航栏/页脚/装饰，需要时可在「站点设置 → 页头页脚 / 装饰动效」里手动打开）。每个模板 = 一份默认 `project.json`（前三个另带 SVG 插图素材） |
-| 多页面 | 顶部页面标签，支持新建 / 重命名 / 删除页面；多页面时自动生成站点顶部导航，按钮和卡片支持跳转到站内页面 |
-| 站点设置 | 站点标题、描述、页脚文字（支持 `{year}` / `{siteTitle}`）、5 套配色预设（💧 水色澄空 / 🌸 樱粉甜心 / 🌙 星夜幻想 / 🍀 薄荷苏打 / 🍑 蜜桃奶油）、6 个颜色单独微调、4 种字体风格、3 种背景装饰动效（飘落花瓣 / 闪烁星光 / 无动效） |
-| 图片管理 | 在属性面板选择本地图片 → 复制到项目 `assets/` 并规范化文件名（同名不同内容自动追加 `-2`）；也可直接填写网络图片地址 |
-| 校验与提示 | 顶栏「项目检查」：错误阻止保存 / 导出（如缺少首页、未知区块类型、别名冲突）；提示不会阻止（如未选图片、空链接、待补文字），点击可定位到对应页面和区块 |
-| 导出 | 输出纯静态站点：各页面 `.html`、`style.css`、`site.js`、`favicon.svg` 以及被引用到的 `assets/` 图片。导出对话框可一键「在浏览器中打开」或「打开导出文件夹」 |
-| 本地数据 | 无数据库、无账号、无网络请求；`project.json` 是唯一数据源，可直接拷贝整个项目文件夹迁移或备份 |
-
-**非目标（第一版不做）**：自由像素级拖拽、AI 生成、账号系统、云同步、复杂响应式编辑器、多人协作、部署功能、WordPress 对接。
-
----
-
-## 🧱 技术栈与架构
-
-```text
-┌─────────────────────────────── Tauri 窗口（WebView2）───────────────────────────────┐
-│  前端 Preact + TypeScript（src/）                                                    │
-│  首页 Landing │ 编辑器 Editor（组件库 / 实时预览 iframe / 属性面板）                 │
-└───────────────┬───────────────────────────────────────────────┬─────────────────────┘
-                │ invoke 命令（src-tauri/src/commands.rs 薄层）   │ iframe 加载 http://127.0.0.1:port
-                ▼                                               ▼
-┌────────────────────────────── moesite-core（src-tauri/core，纯 Rust 库）──────────────┐
-│ models 数据模型 │ validate 校验 │ templates 模板 │ project 项目读写/图片导入           │
-│ render 静态渲染（HTML/CSS/JS）│ export 导出 │ preview 本地预览服务 │ recent 最近项目   │
-└──────────────────────────────────────────────────────────────────────────────────────┘
-```
-
-- **Rust 负责重活**：文件读写、项目校验、模板加载、静态渲染、导出、本地预览服务。
-- **前端只负责编辑器、预览与交互**：所有数据操作都通过 `invoke` 调用 Rust 命令。
-- **预览 = 导出**：`preview.rs` 与 `export.rs` 都调用 `render.rs` 中的同一组函数（`render_page_html` / `render_css` / `render_site_js` / `render_favicon`），不存在第二套“假画布”渲染。
-
-### 目录结构
-
-```text
-Personal Website Builder/
-├─ package.json / tsconfig.json / vite.config.ts / index.html   # 前端工程
-├─ public/favicon.svg                                           # 编辑器窗口图标
-├─ scripts/generate_icons.py                                    # 生成应用图标（Pillow）
-├─ src/                                                         # 前端源码
-│  ├─ main.tsx / app.tsx
-│  ├─ lib/            types.ts api.ts blocks.ts project.ts themes.ts color.ts format.ts id.ts
-│  ├─ components/     Landing Editor TopBar BlockLibrary BlockList PreviewPane
-│  │                  PropertiesPanel BlockInspector ExportModal NewProjectModal
-│  │                  PageDialog Modal Toast fields TemplateThumb Mascot icons
-│  └─ styles/         base.css landing.css editor.css panels.css
-└─ src-tauri/                                                   # Tauri 应用（Rust）
-   ├─ Cargo.toml                # 应用包 + workspace（成员：core）
-   ├─ tauri.conf.json           # 窗口 / 打包配置
-   ├─ capabilities/default.json # 主窗口权限（core + dialog）
-   ├─ icons/                    # 应用图标（PNG + ICO）
-   ├─ src/                      # Tauri 薄层：main.rs / lib.rs / commands.rs
-   └─ core/                     # moesite-core：可独立测试的核心库
-      ├─ src/                   # models validate templates project render export preview recent error
-      │  └─ assets/             # site.css / site.js（导出网站使用的样式与脚本模板）
-      ├─ templates/             # 4 个内置模板的 project.json（含 blank.json）+ assets/*.svg
-      └─ tests/core_tests.rs    # 集成测试（模板/校验/渲染/导出/预览服务/项目读写…）
-```
-
----
-
-## 🛠 环境要求
-
-| 依赖 | 版本 | 说明 |
-| --- | --- | --- |
-| Windows | 10 / 11 x64 | 需要 WebView2 运行时（Windows 11 自带；Win10 可由 Tauri 安装包自动安装） |
-| Node.js | ≥ 20（已在 v26 LTS 上验证） | 构建前端与运行 Tauri CLI |
-| Rust | stable ≥ 1.77 | 通过 [rustup](https://rustup.rs) 安装，Windows 官方推荐 `stable-x86_64-pc-windows-msvc` 工具链 |
-| MSVC Build Tools | Visual Studio 2022 生成工具（“使用 C++ 的桌面开发”） | Tauri 在 Windows 上链接依赖时需要 MSVC 链接器 |
-
-> 说明：本仓库的 Rust 核心库（`moesite-core`）不依赖任何原生库，可以在任意 Rust 目标上编译与测试（包括 `x86_64-pc-windows-gnu` + MinGW gcc）。但**完整打包 Tauri 应用**请使用官方要求的 MSVC 工具链 + WebView2。
-
-## 🚀 开发与运行
-
-```bash
-# 1. 安装前端依赖
-npm install
-
-# 2. 开发模式运行（同时启动 Vite 开发服务器 :1420 与 Tauri 窗口）
-npm run tauri dev
-
-# 仅启动前端开发服务器（在浏览器中打开只会看到提示页，因为它不在 Tauri 环境里）
-npm run dev
-
-# 前端类型检查 + 构建（产物在 dist/）
-npm run build
-```
-
-首次运行 `tauri dev` 会编译 Rust 依赖，需要几分钟；之后是增量编译。前端改动热更新，Rust 改动会自动重新编译并重启窗口。
-
-> ⚠️ 注意：**debug 构建的 exe 依赖 Vite 开发服务器**（`http://localhost:1420`），不能脱离 `tauri dev` / `npm run dev` 独立运行；想要独立运行、分发给别人的 exe，请看下面的 **release 打包**。
-
-## ✅ 测试
-
-```bash
-# 运行核心库集成测试（不依赖 Tauri，秒级完成）
-cargo test --manifest-path src-tauri/core/Cargo.toml
-# 等价写法：在 src-tauri 目录下执行 cargo test -p moesite-core
-```
-
-测试覆盖：4 个内置模板（含空白模板）的完整性与校验、空白模板的创建 / 渲染 / 保存 / 导出、页面 / 链接 / 颜色渲染、HTML 转义与危险链接过滤、校验错误与提示、项目新建 / 打开 / 保存往返、图片导入（命名规范化、去重、同名追加 `-2`）、静态导出（文件清单、资源去重、缺图提示）、本地预览服务（HTML / CSS / JS / 图标 / 图片 / 404 / 路径穿越防护 / 草稿更新）、最近项目持久化。
-
-### 直接导出模板预览（开发小工具）
-
-不想打开应用也可以把内置模板直接导出成静态网站，在浏览器里查看渲染效果：
-
-```bash
-cargo run --manifest-path src-tauri/core/Cargo.toml --example export_demo -- sakura ./export-demo/sakura
-cargo run --manifest-path src-tauri/core/Cargo.toml --example export_demo -- starry ./export-demo/starry
-cargo run --manifest-path src-tauri/core/Cargo.toml --example export_demo -- mint   ./export-demo/mint
-```
-
-## 📦 打包 Windows .exe
-
-```bash
-# 只生成可执行文件（最快，产物：src-tauri/target/release/moesite-builder.exe）
-npm run tauri build -- --no-bundle
-
-# 生成 exe + NSIS 安装包（首次会自动下载 NSIS）
-npm run tauri build
-```
-
-> 不使用 Tauri CLI、手动用 cargo 打包时，**必须启用 `custom-protocol` feature**（Tauri CLI 会自动加上），否则 exe 仍会去加载 `http://localhost:1420`：
->
-> ```bash
-> npm run build   # 先构建前端 dist/
-> cargo build --release --manifest-path src-tauri/Cargo.toml --features custom-protocol
-> # 产物：src-tauri/target/release/moesite-builder.exe（内嵌前端，独立运行）
-> ```
-
-产物位置：
-
-| 产物 | 路径 |
-| --- | --- |
-| 可执行文件 | `src-tauri/target/release/moesite-builder.exe` |
-| NSIS 安装包 | `src-tauri/target/release/bundle/nsis/` 下的 `*-setup.exe` |
-
-> 后续要支持 macOS / Linux：Tauri 配置、前端与 `moesite-core` 都是跨平台的，只需在对应系统上安装工具链并执行 `npm run tauri build`，再为 `bundle.icon` 补充 `icon.icns`（macOS）等图标即可。
-
-### 重新生成应用图标（可选）
-
-```bash
-pip install pillow
-python scripts/generate_icons.py
-```
-
----
-
-## 🗂 数据结构（project.json）
-
-项目文件夹结构：
-
-```text
-我的小站/
-├─ project.json   # 页面数据（唯一数据源，UTF-8 的 JSON）
-├─ assets/        # 图片素材（模板自带素材 + 用户导入的图片）
-└─ export/        # 默认导出目录（导出时可在对话框里更换）
-```
-
-`project.json` 示例（节选）：
-
-```json
-{
-  "formatVersion": 1,
-  "id": "prj_3f9a1c2b",
-  "name": "小樱的小站",
-  "createdAt": "2026-12-15T10:00:00Z",
-  "updatedAt": "2026-12-15T10:05:00Z",
-  "settings": {
-    "siteTitle": "小樱的小站",
-    "siteDescription": "小樱的个人小站。",
-    "footerText": "© {year} {siteTitle} ✿ 用 ♡ 制作",
-    "decorations": "petals",
-    "theme": {
-      "preset": "sakura", "mode": "light",
-      "primary": "#ff6fa5", "accent": "#8b7cff",
-      "background": "#fff5f9", "surface": "#ffffff",
-      "text": "#3a2b4d", "muted": "#8a7a9e",
-      "font": "rounded"
-    }
-  },
-  "pages": [
-    {
-      "id": "pg_1a2b3c4d",
-      "title": "首页",
-      "slug": "index",
-      "isHome": true,
-      "blocks": [
-        { "id": "blk_5e6f7a8b", "type": "heading",
-          "props": { "text": "你好呀，我是小樱 ✿", "level": 1, "align": "center", "color": "", "anchor": "" } },
-        { "id": "blk_9c0d1e2f", "type": "button",
-          "props": { "label": "认识一下小樱", "href": "page:about", "style": "primary", "align": "center", "newTab": false } }
-      ]
-    }
-  ]
-}
-```
-
-### 字段说明
-
-- **页面 `pages[]`**
-  - `slug`：页面别名。首页固定为 `index`（导出 `index.html`），其它页面为 `page-N`（导出 `page-N.html`）；`assets`、`style.css`、`site.js`、`favicon.svg` 为保留名。
-  - `isHome`：有且只能有一个 `true`。
-- **区块 `blocks[]`**：`{ id, type, props }`，`type` 为以下六种之一：
-
-| type | props 字段 |
-| --- | --- |
-| `heading` 标题 | `text`、`level`(1/2/3)、`align`(left/center/right)、`color`(空=主题色)、`anchor`(可选锚点名称，字母开头) |
-| `paragraph` 段落 | `text`(支持换行)、`size`(sm/md/lg)、`align`、`color`(空=主题色) |
-| `image` 图片 | `src`(assets/… 或 https://…)、`alt`、`caption`、`width`(full/wide/medium/small)、`radius`(0–64)、`align` |
-| `button` 按钮 | `label`、`href`、`style`(primary/soft/ghost)、`align`、`newTab`(bool) |
-| `card` 卡片 | `title`、`text`、`image`、`linkLabel`、`href`、`layout`(vertical/horizontal)、`accent`(bool 渐变描边) |
-| `divider` 分隔线 | `style`(solid/dashed/dotted/gradient)、`color`、`width`(full/medium/small) |
-
-### 链接写法
-
-| 写法 | 导出结果 |
-| --- | --- |
-| `page:<slug>`（如 `page:about`）或直接写页面别名 `about` | 对应页面文件，如 `about.html` / `index.html` |
-| `#works` | 原样保留；在标题区块的「锚点名称」里填 `works` 即可作为滚动目标（`#top` 回到顶部） |
-| `https://…` / `http://…` / `mailto:…` / `tel:…` | 原样保留 |
-| 空或危险协议（`javascript:`、`vbscript:`、`data:` 等） | 统一替换为 `#`，并在校验中给出提示 |
-
-> 属性面板的链接输入框下方提供「或选择跳转到站内页面…」下拉框，选中后会自动写入 `page:<slug>`，普通用户无需手写别名。
-
----
-
-## 📤 导出产物
-
-导出到指定文件夹（默认 `<项目>/export`）后得到一份**完全自包含的纯静态网站**：
-
-```text
-export/
-├─ index.html          # 首页
-├─ about.html          # 其它页面（<slug>.html）
-├─ style.css           # 主题变量 + 全部样式（由 render_css 生成）
-├─ site.js             # 装饰动效（花瓣/星光）+ 入场动画 + 预览滚动记忆
-├─ favicon.svg         # 按主题色生成的站点图标
-└─ assets/             # 仅复制被页面引用到的图片（webp/png/svg… 原样复制）
-```
-
-特点：
-
-- 双击 `index.html` 即可在任意现代浏览器中离线打开，不需要服务器，也不需要联网；
-- 直接把整个文件夹上传到任意静态托管（GitHub Pages、Netlify、对象存储等）即可发布（第一版不包含部署功能）；
-- 导出前会自动保存项目；存在“错误”时禁止导出，仅有“提示”时照常导出并在结果中列出；
-- 同名文件会被覆盖，文件夹里的其它文件不会被删除；导出目录不能是项目文件夹本身。
-
-## 🌐 本地预览服务
-
-- 由 `moesite-core::preview::PreviewManager` 启动，`tiny_http` 绑定 `127.0.0.1:0`（随机空闲端口），只监听本机回环地址；
-- 路由：`/` 与 `/index.html`（首页）、`/<slug>.html`（其它页面）、`/style.css`、`/site.js`、`/favicon.svg`、`/assets/<文件名>`；其余返回 404；
-- 响应头带 `Cache-Control: no-store`，图片直接读取项目 `assets/` 目录（带文件名安全校验，拒绝 `..`、路径分隔符等）；
-- 编辑器每次修改草稿后（防抖 320ms）调用 `preview_update` 推送最新 `Project`，Rust 端版本号 +1 并即时重新渲染，前端把 iframe 的 `src` 换成带新 `?v=` 的地址即可刷新；
-- iframe 内的 `site.js` 检测到自己被嵌入时，会通过 `postMessage` 上报滚动位置；前端在刷新时把位置写进 `_scroll` 查询参数，页面加载后自动恢复滚动位置，编辑长页面时不会“跳回顶部”；
-- 预览里的链接守卫：点击站内页面链接（如 `about.html`）时 `site.js` 会通知编辑器自动切换到对应页面标签；点击外部链接则调用系统默认浏览器打开，避免 iframe 跳走；
-- 预览服务与导出共用 `render.rs`，因此看到的页面就是最终导出的页面。
-
-## 🧩 模块划分速览
-
-**Rust 核心库 `moesite-core`（`src-tauri/core`）**
-
-| 模块 | 职责 |
-| --- | --- |
-| `models.rs` | `Project` / `Page` / `Block` / `SiteSettings` / `Theme` 等数据结构与命令返回值，对应 `project.json` |
-| `validate.rs` | 校验：错误（阻止保存/导出）与提示（不阻止），块级问题带 `pageId` / `blockId` 便于界面定位 |
-| `templates.rs` | 4 个内置模板（`include_str!` 编译进二进制，含空白模板），实例化时重新生成全部 id 与时间戳 |
-| `project.rs` | 新建 / 打开 / 保存（原子写入）/ 图片导入（命名规范化、去重）/ 名称清洗 |
-| `render.rs` | 把项目渲染为 HTML / CSS / favicon；链接解析、颜色规范化、HTML 转义、危险协议过滤 |
-| `export.rs` | 导出静态站点：页面、共享资源、按引用复制图片，统计文件与大小，汇总提示 |
-| `preview.rs` | 本地预览服务：`PreviewManager`（启动/更新/停止）+ 简易 HTTP 路由 |
-| `recent.rs` | 最近打开列表的读取、保存、去重、截断（最多 10 条） |
-| `error.rs` | 统一错误 `AppError { code, message }` |
-| `assets/site.css`、`assets/site.js` | 导出网站的样式与脚本模板（`{{THEME_VARS}}` 由 Rust 动态替换） |
-
-**Tauri 壳（`src-tauri/src`）**：`main.rs` 入口；`lib.rs` 注册插件、全局状态与命令；`commands.rs` 把 `moesite-core` 暴露为 `#[tauri::command]`（模板列表、默认目录、新建/打开/保存、校验、图片导入、导出、预览启动/更新/停止、最近项目、用系统默认程序打开文件/文件夹）。
-
-**前端（`src/`）**：`lib/` 放类型、`invoke` 封装、区块元数据、主题预设与工具函数；`components/` 每个文件对应一个界面部件（首页、编辑器、顶栏、组件库、区块列表、预览、属性面板、各弹窗等）；`styles/` 按 `base / landing / editor / panels` 拆分。
-
-## ⚠️ 已知限制与后续路线
-
-- 第一版没有撤销 / 重做；删除区块、页面之前请留意（删除页面会弹确认框）。
-- 区块是上下排列的列表，不支持自由拖拽布局；不支持自定义 HTML / CSS 区块。
-- 页面别名由程序自动生成（首页 `index`，其余 `page-N`），暂不支持手动修改。
-- 图片只支持本地导入或填写网络地址，不提供裁剪 / 压缩。
-- 导出不会清理目标文件夹中上一次留下的旧文件。
-- 后续计划：撤销重做、更多区块（列表、相册、时间线等）与模板、页面别名编辑、产物预览截图、macOS / Linux 安装包、部署向导。
-
-## ❓ 常见问题（FAQ）
-
-**Q：`npm run tauri dev` 提示找不到 Rust / cargo？**
-安装 [rustup](https://rustup.rs) 后重新打开终端，并确认 `cargo --version` 可用。
-
-**Q：双击运行 `src-tauri/target/debug/moesite-builder.exe`，窗口里提示「localhost 拒绝连接 / ERR_CONNECTION_REFUSED」？**
-debug 构建（`cargo build`）**不会内嵌前端**，它加载的是 Vite 开发服务器 `http://localhost:1420`，所以只有 `npm run tauri dev`（或先 `npm run dev` 保持运行）时才能访问。想要**独立运行的可执行文件**，请构建启用了 `custom-protocol` feature 的 release 版：`npm run tauri build -- --no-bundle`，或手动执行 `npm run build` 后 `cargo build --release --manifest-path src-tauri/Cargo.toml --features custom-protocol`（产物 `src-tauri/target/release/moesite-builder.exe`，约 10 MB，内嵌 `dist/` 前端产物，不依赖任何本地端口或开发服务器）。
-
-**Q：Windows 上编译 Tauri 报链接错误（link.exe not found 等）？**
-需要安装 Visual Studio 2022 生成工具里的「使用 C++ 的桌面开发」工作负载（MSVC 工具链），这是 Tauri 官方要求的 Windows 构建环境。
-
-**Q：可以只用 MinGW（GNU 工具链）吗？**
-`moesite-core` 核心库与它的测试不依赖任何原生库，用 `x86_64-pc-windows-gnu` 也能编译运行（在安装了 `rust-mingw` 组件的较新工具链上，可通过 `RUSTFLAGS="-C linker=rust-lld -C link-self-contained=yes"` 让 rustc 使用自带的链接器和 MinGW 库）。但完整的 Tauri 桌面应用（WebView2 绑定）仍建议使用官方支持的 MSVC 工具链。
-
-**Q：导出的网页需要联网吗？**
-不需要。`style.css`、`site.js`、`favicon.svg` 都是本地文件，字体使用系统字体栈；只有你主动填写了 `https://` 的图片或链接时才会访问网络。
-
-**Q：项目保存在哪里？可以换位置吗？**
-新建项目时默认保存在「文档/MoeSiteProjects/项目名」，可以在新建对话框里点「更改文件夹…」选择任意位置。项目就是一个普通文件夹，可以直接拷贝或备份。
-
-**Q：导出的网站在哪里？**
-默认在 `<项目文件夹>/export`，也可以在导出对话框里换到任意文件夹（不能是项目文件夹本身）。
 
 ## 📄 License
 
 MIT
-
-

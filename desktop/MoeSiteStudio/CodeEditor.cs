@@ -108,6 +108,24 @@ public sealed class CodeEditor : Grid
         _editor.CaretOffset = 0;
     }
 
+    /// <summary>在光标处（未聚焦时追加到末尾）插入一段代码片段，并触发 TextChanged。</summary>
+    public void InsertText(string text)
+    {
+        if (string.IsNullOrEmpty(text)) return;
+        try
+        {
+            bool focused = _editor.IsKeyboardFocusWithin;
+            int start = focused ? _editor.SelectionStart : _editor.Document.TextLength;
+            int len = focused ? _editor.SelectionLength : 0;
+            var insert = text;
+            if (!focused && start > 0 && !(_editor.Text ?? "").EndsWith("\n")) insert = "\n" + insert;
+            _editor.Document.Replace(start, len, insert);
+            _editor.CaretOffset = start + insert.Length;
+            _editor.Focus();
+        }
+        catch { }
+    }
+
     private static string LangName(CodeLang lang) => lang switch
     {
         CodeLang.Html => "HTML · 支持标签 / 属性补全",

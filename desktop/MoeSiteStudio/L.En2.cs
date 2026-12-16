@@ -90,5 +90,98 @@ public static partial class L
             "Shown by Typewriter / Gradient Text / Floating Card; ignored by Falling Petals / Twinkling Stars / Cursor Glow.";
         d["打字机 / 流光文字 / 漂浮卡片 会显示这里的文字；飘落花瓣 / 星光 / 鼠标光晕忽略此项"] =
             "Shown by Typewriter / Gradient Text / Floating Card; ignored by Falling Petals / Stars / Cursor Glow.";
+
+        // 按钮点击交互（可视化逻辑 / 动画）与完全自定义 JS
+        d["点击交互"] = "Click Interaction";
+        d["点击逻辑（可视化选择，无需写代码）"] = "Click Action (visual, no code)";
+        d["仅跳转 / 无动作"] = "Link only / No action";
+        d["弹出提示"] = "Show Alert"; d["复制文字"] = "Copy Text";
+        d["切换深浅色 / 夜间模式"] = "Toggle Dark Mode";
+        d["回到页面顶部"] = "Scroll to Top"; d["滚动到指定元素"] = "Scroll to Element";
+        d["显示 / 隐藏元素"] = "Show / Hide Element"; d["返回上一页"] = "Go Back"; d["切换全屏"] = "Toggle Fullscreen";
+        d["选择后点击按钮会执行对应动作；选择「仅跳转 / 无动作」时保持普通链接跳转"] =
+            "Clicking the button runs the chosen action; choose “Link only / No action” to keep normal link navigation.";
+        d["提示文字 / 复制内容（弹出提示 / 复制文字使用）"] = "Message / Copy Text (for Alert / Copy)";
+        d["例如：你好呀 ✨ 或 要复制的文字"] = "e.g. Hello! ✨ or the text to copy";
+        d["目标选择器（滚动到元素 / 显示隐藏元素使用）"] = "Target Selector (for Scroll to / Show-Hide Element)";
+        d["例如 #about、.card、#gallery；标题锚点可在该标题的「内容」标签里设置"] =
+            "e.g. #about, .card, #gallery; heading anchors can be set in the heading's Content tab.";
+        d["点击动画（无需写代码）"] = "Click Animation (no code)";
+        d["点击按钮时播放的动画；粒子与波纹动画会自动生成元素"] = "Animation played on click; particle and ripple animations generate elements automatically.";
+        d["动画 / 粒子颜色（可选，留空 = 主题色）"] = "Animation / Particle Color (optional, empty = theme color)";
+        d["无动画"] = "No Animation"; d["弹跳"] = "Bounce"; d["抖动"] = "Shake"; d["脉冲放大"] = "Pulse";
+        d["旋转"] = "Spin"; d["摇摆"] = "Swing"; d["波纹扩散"] = "Ripple";
+        d["彩纸爆发"] = "Confetti Burst"; d["爱心飘散"] = "Floating Hearts"; d["星光闪烁"] = "Sparkling Stars";
+        d["完全自定义 JS（高级，可选；填写后优先于上面的可视化设置）"] = "Full Custom JS (advanced, optional; overrides the visual settings above)";
+        d["可视化设置已覆盖主流点击逻辑与动画；如果需要任意 JS（控制其它元素、读写数据、联动多个动作等），可在这里编写。填写后优先执行这里的代码，并覆盖上面的可视化逻辑 / 动画（留空则使用可视化设置）。支持语法高亮、代码补全（Ctrl+空格）和 Ctrl+F 查找；点击下面按钮可一键插入常用片段。"] =
+            "Visual settings cover common click logic and animations. For arbitrary JS (control other elements, read/write data, chain actions), write it here. Non-empty code takes priority and overrides visual settings. Supports highlighting, completion (Ctrl+Space) and Ctrl+F; use the buttons below to insert common snippets.";
+        d["常用自定义代码片段（点击插入到光标处）"] = "Common Custom Snippets (click to insert at caret)";
+        d["＋ 弹窗"] = "+ Alert"; d["＋ 复制"] = "+ Copy"; d["＋ 夜间模式"] = "+ Dark Mode";
+        d["＋ 平滑滚动"] = "+ Smooth Scroll"; d["＋ 显示 / 隐藏"] = "+ Show / Hide";
+        d["＋ 当前时间"] = "+ Current Time"; d["＋ 返回顶部"] = "+ Scroll to Top";
+        d["清空自定义代码"] = "Clear Custom Code";
+        d["点击逻辑"] = "Click Action"; d["点击动画"] = "Click Animation";
+        d["提示文字、目标选择器、动画颜色和完全自定义 JS 请在详细设置 →「点击交互」中设置。"] =
+            "Set messages, target selectors, animation colors and full custom JS in Details → “Click Interaction”.";
+
+        // 按钮点击交互：两大分类（点击逻辑 / 本体运动：颜色、大小、位置）与勾选展开详细设定
+        d["点我"] = "Click";
+        d["① 点击逻辑"] = "① Click Action";
+        d["勾选一种点击逻辑（打勾后展开详细设定）；全部不勾选 = 仅普通链接跳转"] =
+            "Tick one click action (details expand when ticked); tick none = plain link navigation only.";
+        d["② 本体运动（颜色 / 大小 / 位置）"] = "② Button Motion (Color / Size / Position)";
+        d["勾选按钮本体的运动效果（可同时勾选多种组合；打勾后展开详细设定）"] =
+            "Tick one or more motions for the button itself (combine them freely; details expand when ticked).";
+        d["▾ 点击逻辑详细设定"] = "▾ Click Action Details";
+        d["▾ 本体运动详细设定"] = "▾ Button Motion Details";
+        d["💬 弹出提示框"] = "💬 Show alert"; d["📋 已复制到剪贴板"] = "📋 Copied to clipboard";
+        d["🌙 日间 ⇄ 夜间"] = "🌙 Day ⇄ Night"; d["⬆ 平滑回到顶部"] = "⬆ Scroll to top";
+        d["🎯 滚动到目标位置"] = "🎯 Scroll to target"; d["👁 显示 ⇄ 隐藏"] = "👁 Show ⇄ Hide";
+        d["↩ 返回上一页"] = "↩ Go back"; d["⛶ 进入 / 退出全屏"] = "⛶ Enter / exit fullscreen";
+        d["🎨 按钮颜色闪烁"] = "🎨 Color flash"; d["⤢ 放大后回弹"] = "⤢ Scale & bounce back";
+        d["↕ 弹跳 / 抖动 / 移动"] = "↕ Bounce / shake / move";
+        d["提示文字"] = "Message Text"; d["要复制的文字"] = "Text to Copy";
+        d["弹出提示框里显示的文字，例如：你好呀 ✨"] = "Text shown in the alert dialog, e.g. Hello! ✨";
+        d["复制到剪贴板的内容；留空时复制按钮文字"] = "Text copied to the clipboard; empty = copy button label";
+        d["滚动目标选择器"] = "Scroll Target Selector"; d["要显示 / 隐藏的元素选择器"] = "Show / Hide Element Selector";
+        d["例如 #about、.card、#gallery；标题锚点可在标题详细设置的「内容」标签里填写"] =
+            "e.g. #about, .card, #gallery; heading anchors can be set in the heading's Content tab.";
+        d["点击按钮时在日间 / 夜间配色之间切换，无需额外设置。"] = "Toggles day / night colors on click. No extra settings needed.";
+        d["点击按钮平滑滚动到页面顶部，无需额外设置。"] = "Smoothly scrolls to the top on click. No extra settings needed.";
+        d["点击按钮返回上一页（浏览器历史），无需额外设置。"] = "Goes back in browser history on click. No extra settings needed.";
+        d["点击按钮切换浏览器全屏，无需额外设置。"] = "Toggles browser fullscreen on click. No extra settings needed.";
+        d["颜色变化 · 目标颜色"] = "Color Change · Target Color";
+        d["点击时按钮表面闪烁到该颜色，再恢复原样"] = "The button surface flashes to this color on click, then restores.";
+        d["颜色变化 · 闪烁时长"] = "Color Change · Flash Duration";
+        d["大小变化 · 放大倍数（%）"] = "Size Change · Scale (%)";
+        d["大小变化 · 持续时间"] = "Size Change · Duration";
+        d["位置变化 · 运动方式"] = "Position Change · Motion Type";
+        d["上下弹跳"] = "Bounce vertically"; d["左右抖动"] = "Shake horizontally";
+        d["向上轻跳"] = "Hop up"; d["向下轻沉"] = "Dip down";
+        d["向左轻移"] = "Shift left"; d["向右轻移"] = "Shift right";
+        d["位置变化 · 运动幅度"] = "Position Change · Distance";
+        d["位置变化 · 持续时间"] = "Position Change · Duration";
+        d["本体运动（颜色 / 大小 / 位置）、点击逻辑详细设定和完全自定义 JS 请在详细设置 →「点击交互」中勾选并设置。"] =
+            "Tick Button Motion (Color / Size / Position), click action details and full custom JS in Details → “Click Interaction”.";
+
+        // 萌站积木（组件积木逻辑编辑器）
+        d["积木逻辑"] = "Block Logic"; d["可视化交互"] = "Visual Interaction";
+        d["萌站积木 · 可视化 JS 逻辑"] = "Moe Blocks · Visual JS Logic";
+        d["萌站积木 · 拖拽式可视化交互"] = "Moe Blocks · Drag-and-Drop Visual Interactions";
+        d["画布（Ctrl+滚轮缩放）"] = "Canvas (Ctrl+Wheel to zoom)"; d["重置"] = "Reset";
+        d["当这个组件"] = "When this component"; d["被点击"] = "is clicked";
+        d["页面加载完成"] = "page loaded"; d["滚动到可见"] = "scrolled into view";
+        d["时执行："] = "do:";
+        d["查看生成的 JS（随组件一起导出）"] = "View generated JS (exported with the component)";
+        d["⚡ 动作"] = "⚡ Actions"; d["🧩 元素"] = "🧩 Elements"; d["💫 运动"] = "💫 Motion";
+        d["✨ 特效"] = "✨ Effects"; d["🔁 控制"] = "🔁 Control";
+        d["弹出提示"] = "Show Alert"; d["复制文字"] = "Copy Text"; d["切换夜间模式"] = "Toggle Dark Mode";
+        d["回到页面顶部"] = "Scroll to Top"; d["跳转页面 / 网址"] = "Go to Page / URL";
+        d["返回上一页"] = "Go Back"; d["切换全屏"] = "Toggle Fullscreen";
+        d["滚动到元素"] = "Scroll to Element"; d["显示 / 隐藏元素"] = "Show / Hide Element";
+        d["设置元素文字"] = "Set Element Text"; d["切换样式类"] = "Toggle CSS Class";
+        d["颜色闪烁"] = "Color Flash"; d["放大回弹"] = "Scale Bounce"; d["位移运动"] = "Move";
+        d["彩纸爆发"] = "Confetti Burst"; d["爱心飘散"] = "Floating Hearts"; d["星光闪烁"] = "Sparkling Stars";
+        d["等待 N 秒"] = "Wait N Seconds"; d["重复 N 次"] = "Repeat N Times";
     }
 }

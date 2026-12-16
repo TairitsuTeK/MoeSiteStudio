@@ -62,8 +62,9 @@ public partial class EditorView
                 AddBasicTextStyle(p);
                 _basicHost.Children.Add(Ui.Field("按钮宽度（0 = 随文字自适应）", Ui.SliderRow(0, 600, J.I(p, "btnWidth", 0), "px", v => PatchProp("btnWidth", v))));
                 _basicHost.Children.Add(Ui.Field("按钮高度（0 = 随内容自适应）", Ui.SliderRow(0, 200, J.I(p, "btnHeight", 0), "px", v => PatchProp("btnHeight", v))));
-                _basicHost.Children.Add(Ui.Field("点击时执行的 JS 逻辑（可选）", TxtField(J.S(p, "js"), t => PatchProp("js", t), true, 64),
-                    "例如：alert('你好！')；留空则只做普通链接跳转（详细设置 → JS 逻辑 提供代码高亮编辑器）"));
+                var fxHint = Ui.Text("点击后的交互动作、动画与特效请在「详细设置 ↗ → 可视化交互」中用积木配置。", 11.5, Ui.BrMuted, wrap: true);
+                fxHint.Margin = new Thickness(0, 0, 0, 8);
+                _basicHost.Children.Add(fxHint);
                 AddBasicAlign(p, "left");
                 break;
             case "card":

@@ -29,14 +29,42 @@ pub const BLOCK_TYPES: [&str; 16] = [
     "html",
 ];
 
-/// 效果库内置特效类型。
-pub const EFFECT_TYPES: [&str; 6] = [
+/// 效果库内置特效类型（含用户自定义积木特效 preset 的 custom 类型）。
+pub const EFFECT_TYPES: [&str; 7] = [
     "typewriter",
     "gradienttext",
     "floatcard",
     "petals",
     "stars",
     "cursor-glow",
+    "custom",
+];
+
+/// 按钮可视化「点击逻辑」类型（无需写代码）。
+pub const BUTTON_ACTIONS: [&str; 9] = [
+    "none",
+    "alert",
+    "copy",
+    "toggleTheme",
+    "scrollTop",
+    "scrollTo",
+    "toggleVisible",
+    "back",
+    "fullscreen",
+];
+
+/// 按钮可视化「点击动画」类型（无需写代码）。
+pub const BUTTON_ANIMS: [&str; 10] = [
+    "none",
+    "bounce",
+    "shake",
+    "pulse",
+    "spin",
+    "swing",
+    "ripple",
+    "confetti",
+    "hearts",
+    "stars",
 ];
 
 /// 默认主题色（水色系），与前端预设 THEME_PRESETS[0] 保持一致。

@@ -265,22 +265,12 @@ public partial class EditorView
     {
         if (_libraryTabBar == null || _libraryTilesHost == null) return;
         _libraryTabBar.Children.Clear();
-        var compTab = Ui.Btn("🧩 组件库", _libraryTab != "effects", () =>
-        {
-            if (_libraryTab == "components") return;
-            _libraryTab = "components";
-            RefreshLibrary();
-        }, small: true);
+        var compTab = Ui.Btn("🧩 组件库", _libraryTab != "effects", () => SwitchLibraryTab("components"), small: true);
         compTab.Margin = new Thickness(0, 0, 3, 0);
         compTab.HorizontalAlignment = HorizontalAlignment.Stretch;
         Grid.SetColumn(compTab, 0);
         _libraryTabBar.Children.Add(compTab);
-        var fxTab = Ui.Btn("✨ 效果库", _libraryTab == "effects", () =>
-        {
-            if (_libraryTab == "effects") return;
-            _libraryTab = "effects";
-            RefreshLibrary();
-        }, small: true);
+        var fxTab = Ui.Btn("✨ 效果库", _libraryTab == "effects", () => SwitchLibraryTab("effects"), small: true);
         fxTab.Margin = new Thickness(3, 0, 0, 0);
         fxTab.HorizontalAlignment = HorizontalAlignment.Stretch;
         Grid.SetColumn(fxTab, 1);
@@ -289,9 +279,12 @@ public partial class EditorView
         var wrap = new WrapPanel();
         if (_libraryTab == "effects")
         {
-            _libraryHint.Text = L.T("单击添加特效 · 拖拽到结构或页面");
+            _libraryHint.Text = L.T("单击添加特效 · 拖拽到结构或页面 · 支持自定义特效");
+            wrap.Children.Add(BuildCreateEffectTile());
             foreach (var eff in Effects)
                 wrap.Children.Add(BuildLibraryTile("effect:" + eff.Id, eff.Label, eff.Hint, eff.Glyph, eff.Tone, eff.ToneBg, true));
+            foreach (var preset in FxPresetStore.All)
+                wrap.Children.Add(BuildCustomPresetTile(preset));
         }
         else
         {
@@ -301,6 +294,22 @@ public partial class EditorView
         }
         _libraryTilesHost.Children.Clear();
         _libraryTilesHost.Children.Add(wrap);
+    }
+
+    private void SwitchLibraryTab(string tab)
+    {
+        if (_libraryTab == tab) return;
+        _libraryTab = tab;
+        RefreshLibrary();
+        RefreshBlockList();
+    }
+
+    private void UpdateBlockListHeader()
+    {
+        if (_blockListTitle != null)
+            _blockListTitle.Text = _libraryTab == "effects" ? "✨ 页面效果" : "📚 页面结构";
+        if (_blockListHint != null)
+            _blockListHint.Text = _libraryTab == "effects" ? "拖拽排序 · 双击编辑效果" : "拖拽排序 · 双击详细设置";
     }
 
     private Button BuildLibraryTile(string payload, string label, string hint, string glyph, string tone, string toneBg, bool isEffect)
@@ -353,15 +362,16 @@ public partial class EditorView
     {
         var dock = new DockPanel();
         var head = new DockPanel { Margin = new Thickness(2, 0, 0, 6) };
-        var headTitle = Ui.Text("📚 页面结构", 14.5, Ui.BrText, bold: true);
-        DockPanel.SetDock(headTitle, Dock.Left);
-        head.Children.Add(headTitle);
-        var hint = Ui.Text("拖拽排序 · 双击详细设置", 10.5, Ui.BrMuted);
-        hint.Margin = new Thickness(8, 0, 0, 0);
-        hint.TextTrimming = TextTrimming.CharacterEllipsis;
-        head.Children.Add(hint);
+        _blockListTitle = Ui.Text("📚 页面结构", 14.5, Ui.BrText, bold: true);
+        DockPanel.SetDock(_blockListTitle, Dock.Left);
+        head.Children.Add(_blockListTitle);
+        _blockListHint = Ui.Text("拖拽排序 · 双击详细设置", 10.5, Ui.BrMuted);
+        _blockListHint.Margin = new Thickness(8, 0, 0, 0);
+        _blockListHint.TextTrimming = TextTrimming.CharacterEllipsis;
+        head.Children.Add(_blockListHint);
         DockPanel.SetDock(head, Dock.Top);
         dock.Children.Add(head);
+        UpdateBlockListHeader();
 
         _blockListPanel = new StackPanel { Background = Brushes.Transparent, MinHeight = 80 };
         _dropLine = new Border { Height = 3, CornerRadius = new CornerRadius(1.5), Background = Ui.BrPrimary, Margin = new Thickness(0, 2, 0, 2), Visibility = Visibility.Collapsed, IsHitTestVisible = false };
@@ -386,12 +396,12 @@ public partial class EditorView
         if (!e.Data.GetDataPresent("pwb/type") && !e.Data.GetDataPresent("pwb/index")) return;
         e.Effects = e.Data.GetDataPresent("pwb/index") ? DragDropEffects.Move : DragDropEffects.Copy;
         e.Handled = true;
-        ShowDropLine(DropIndexFor(e.GetPosition(_blockListPanel).Y));
+        ShowDropLine(DropRowIndexFor(e.GetPosition(_blockListPanel).Y));
     }
 
     private void OnBlockListDrop(object sender, DragEventArgs e)
     {
-        var idx = DropIndexFor(e.GetPosition(_blockListPanel).Y);
+        var idx = DropBlockIndexFor(e.GetPosition(_blockListPanel).Y);
         HideDropLine();
         e.Handled = true;
         if (e.Data.GetDataPresent("pwb/type"))
@@ -410,7 +420,8 @@ public partial class EditorView
         }
     }
 
-    private int DropIndexFor(double y)
+    /// <summary>可见列表行之间的插入位置（用于绘制蓝色插入线）。</summary>
+    private int DropRowIndexFor(double y)
     {
         for (int i = 0; i < _rowElements.Count; i++)
         {
@@ -423,6 +434,18 @@ public partial class EditorView
             catch { }
         }
         return _rowElements.Count;
+    }
+
+    /// <summary>可见列表插入位置换算成页面 blocks 的真实下标（效果库模式下列表只显示特效区块）。</summary>
+    private int DropBlockIndexFor(double y)
+    {
+        int ri = DropRowIndexFor(y);
+        if (!_effectsOnlyList) return ri;
+        var blocks = Blocks();
+        if (blocks == null) return 0;
+        if (_rowBlockIndices.Count == 0) return blocks.Count;
+        if (ri >= _rowBlockIndices.Count) return Math.Min(blocks.Count, _rowBlockIndices[_rowBlockIndices.Count - 1] + 1);
+        return _rowBlockIndices[Math.Clamp(ri, 0, _rowBlockIndices.Count - 1)];
     }
 
     private void ShowDropLine(int idx)
@@ -446,27 +469,45 @@ public partial class EditorView
         if (_blockListPanel == null) return;
         _blockListPanel.Children.Clear();
         _rowElements.Clear();
+        _rowBlockIndices.Clear();
         _rowSummaries.Clear();
+        _effectsOnlyList = _libraryTab == "effects";
+        UpdateBlockListHeader();
         var blocks = Blocks();
         if (blocks == null || blocks.Count == 0)
         {
-            var empty = Ui.Text("还没有区块\n点击左侧组件，或把组件拖到这里 ✨", 12, Ui.BrMuted);
+            var empty = Ui.Text(_effectsOnlyList ? "还没有页面效果\n点击上方效果库，或创建自定义特效 ✨" : "还没有区块\n点击左侧组件，或把组件拖到这里 ✨", 12, Ui.BrMuted);
             empty.TextAlignment = TextAlignment.Center;
             empty.Margin = new Thickness(8, 20, 8, 20);
             _blockListPanel.Children.Add(empty);
             return;
         }
+        var visible = new List<(JsonObject Block, int Index)>();
         for (int i = 0; i < blocks.Count; i++)
         {
             if (blocks[i] is not JsonObject block) continue;
-            var row = BuildBlockRow(block, i, blocks.Count);
+            if (_effectsOnlyList && J.S(block, "type") != "effect") continue;
+            visible.Add((block, i));
+        }
+        if (visible.Count == 0)
+        {
+            var empty = Ui.Text("还没有页面效果\n点击上方效果库，或创建自定义特效 ✨", 12, Ui.BrMuted);
+            empty.TextAlignment = TextAlignment.Center;
+            empty.Margin = new Thickness(8, 20, 8, 20);
+            _blockListPanel.Children.Add(empty);
+            return;
+        }
+        for (int i = 0; i < visible.Count; i++)
+        {
+            var row = BuildBlockRow(visible[i].Block, i, visible.Count, visible[i].Index);
             _rowElements.Add(row);
+            _rowBlockIndices.Add(visible[i].Index);
             _blockListPanel.Children.Add(row);
         }
         PaintBlockListSelection();
     }
 
-    private Border BuildBlockRow(JsonObject block, int index, int count)
+    private Border BuildBlockRow(JsonObject block, int index, int count, int globalIndex)
     {
         var id = J.S(block, "id");
         var meta = MetaOf(J.S(block, "type"));
@@ -519,7 +560,7 @@ public partial class EditorView
         Grid.SetColumn(acts, 3);
         grid.Children.Add(acts);
 
-        var rowIndex = index;
+        var rowIndex = globalIndex;
         var row = new Border
         {
             Background = Ui.BrPanelSoft, BorderBrush = Ui.BrBorder, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(11),
@@ -587,7 +628,10 @@ public partial class EditorView
         var block = NewBlock(type);
         var actualType = J.S(block, "type");
         var isEffect = actualType == "effect";
-        var label = isEffect ? EffectLabelOf(J.S(PropsOf(block), "effect")) : MetaOf(actualType).Label;
+        var effectId = J.S(PropsOf(block), "effect");
+        var label = isEffect
+            ? (effectId == "custom" ? J.S(PropsOf(block), "fxName", "自定义特效") : EffectLabelOf(effectId))
+            : MetaOf(actualType).Label;
         index = Math.Clamp(index, 0, blocks.Count);
         blocks.Insert(index, block);
         _blockId = J.S(block, "id");
@@ -704,11 +748,32 @@ public partial class EditorView
         var blocks = Blocks();
         var idx = BlockIndex(id);
         if (blocks == null || idx < 0) return;
+        if (_effectsOnlyList)
+        {
+            // 效果库模式下列表只显示特效：上移 / 下移在特效之间交换位置
+            var effectIds = new List<string>();
+            foreach (var b in blocks)
+                if (b is JsonObject bo && J.S(bo, "type") == "effect") effectIds.Add(J.S(bo, "id"));
+            int pos = effectIds.IndexOf(id);
+            int targetPos = pos + delta;
+            if (pos < 0 || targetPos < 0 || targetPos >= effectIds.Count) return;
+            int targetIdx = BlockIndex(effectIds[targetPos]);
+            if (targetIdx < 0) return;
+            var node = blocks[idx];
+            blocks.RemoveAt(idx);
+            if (targetIdx > idx) targetIdx--;
+            int insertAt = delta > 0 ? targetIdx + 1 : targetIdx;
+            insertAt = Math.Clamp(insertAt, 0, blocks.Count);
+            blocks.Insert(insertAt, node);
+            _blockId = id;
+            AfterStructureChange();
+            return;
+        }
         var to = idx + delta;
         if (to < 0 || to >= blocks.Count) return;
-        var node = blocks[idx];
+        var moved = blocks[idx];
         blocks.RemoveAt(idx);
-        blocks.Insert(to, node);
+        blocks.Insert(to, moved);
         _blockId = id;
         AfterStructureChange();
     }

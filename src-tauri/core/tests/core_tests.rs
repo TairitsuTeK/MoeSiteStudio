@@ -941,6 +941,130 @@ fn render_supports_colorblock_effect_and_button_js() {
 }
 
 #[test]
+fn render_supports_custom_effect_preset_block() {
+    let (mut project, _) = templates::instantiate("blank", "demo").unwrap();
+    let page = &mut project.pages[0];
+    page.blocks.clear();
+    page.blocks.push(Block {
+        id: "blk_fx_custom".into(),
+        block_type: "effect".into(),
+        props: serde_json::json!({
+            "effect": "custom",
+            "fxPresetId": "fxp_demo",
+            "fxName": "星雨",
+            "fxConfig": "{\"position\":\"click\",\"intensity\":8,\"particles\":[{\"shape\":\"star\",\"count\":30}]}"
+        }),
+    });
+    let report = validate::validate(&project);
+    assert!(report.errors.is_empty(), "{:?}", report.errors);
+    assert!(!report.warnings.iter().any(|w| w.message.contains("未知的特效类型")));
+    let html = render::render_page_html(&project, &project.pages[0]);
+    assert!(html.contains("block-effect effect-custom reveal"));
+    assert!(html.contains("data-fx-effect=\"custom\""));
+    assert!(html.contains("data-fx-config=\"{&quot;position&quot;:&quot;click&quot;"));
+}
+
+#[test]
+fn render_supports_button_visual_actions_and_animations() {
+    let (mut project, _) = templates::instantiate("blank", "demo").unwrap();
+    let page = &mut project.pages[0];
+    page.blocks.clear();
+    page.blocks.push(Block {
+        id: "blk_btn_alert".into(),
+        block_type: "button".into(),
+        props: serde_json::json!({ "label": "提示", "href": "#", "action": "alert", "actionText": "你好呀 <Moe>" }),
+    });
+    page.blocks.push(Block {
+        id: "blk_btn_fx".into(),
+        block_type: "button".into(),
+        props: serde_json::json!({
+            "label": "彩纸", "href": "#", "action": "scrollTo", "actionTarget": "#about",
+            "anim": "confetti", "animColor": "#ff6fa5"
+        }),
+    });
+    page.blocks.push(Block {
+        id: "blk_btn_custom".into(),
+        block_type: "button".into(),
+        props: serde_json::json!({
+            "label": "自定义", "href": "#", "action": "alert", "anim": "bounce", "js": "console.log(1);"
+        }),
+    });
+    let report = validate::validate(&project);
+    assert!(report.errors.is_empty(), "{:?}", report.errors);
+    let html = render::render_page_html(&project, &project.pages[0]);
+    // 可视化点击逻辑：输出 data 属性，由站点脚本统一处理（无需写代码）
+    assert!(html.contains(
+        "<a class=\"btn btn-primary\" href=\"#\" data-btn-action=\"alert\" data-btn-action-text=\"你好呀 &lt;Moe&gt;\">"
+    ));
+    assert!(html.contains(
+        "<a class=\"btn btn-primary\" href=\"#\" data-btn-action=\"scrollTo\" data-btn-target=\"#about\" data-btn-anim=\"confetti\" data-btn-anim-color=\"#ff6fa5\">"
+    ));
+    // 完全自定义 JS 优先，覆盖可视化逻辑 / 动画
+    assert!(html.contains("onclick=\"console.log(1);\n;return false;\""));
+    assert!(!html.contains("data-btn-action=\"alert\" data-btn-anim=\"bounce\""));
+
+    // 校验提示：缺少目标选择器、无效的动作 / 动画
+    let mut warn_project = project.clone();
+    warn_project.pages[0].blocks.push(Block {
+        id: "blk_bad".into(),
+        block_type: "button".into(),
+        props: serde_json::json!({ "label": "坏按钮", "href": "#", "action": "toggleVisible", "anim": "unknown" }),
+    });
+    let r2 = validate::validate(&warn_project);
+    assert!(r2.errors.is_empty());
+    assert!(r2.warnings.iter().any(|w| w.message.contains("目标选择器")));
+    assert!(r2.warnings.iter().any(|w| w.message.contains("点击动画设置无效")));
+
+    // 本体运动（颜色 / 大小 / 位置）可组合输出 data-motion-* 属性
+    let mut motion_project = project.clone();
+    motion_project.pages[0].blocks.clear();
+    motion_project.pages[0].blocks.push(Block {
+        id: "blk_motion".into(),
+        block_type: "button".into(),
+        props: serde_json::json!({
+            "label": "运动按钮", "href": "#",
+            "motionColor": true, "motionColorValue": "#ff6fa5", "motionColorMs": 700,
+            "motionSize": true, "motionScale": 125, "motionSizeMs": 450,
+            "motionPos": true, "motionMove": "shake", "motionDistance": 16, "motionPosMs": 520
+        }),
+    });
+    let motion_html = render::render_page_html(&motion_project, &motion_project.pages[0]);
+    assert!(motion_html.contains(
+        "data-motion-color=\"#ff6fa5\" data-motion-color-ms=\"700\" data-motion-scale=\"125\" data-motion-scale-ms=\"450\" data-motion-move=\"shake\" data-motion-distance=\"16\" data-motion-move-ms=\"520\""
+    ));
+
+    // 组件积木逻辑：所有组件都可以带 data-interaction / data-interaction-on
+    let mut logic_project = project.clone();
+    logic_project.pages[0].blocks.clear();
+    logic_project.pages[0].blocks.push(Block {
+        id: "blk_card_logic".into(),
+        block_type: "card".into(),
+        props: serde_json::json!({
+            "title": "会动的卡片", "text": "点我试试",
+            "interactionTrigger": "click",
+            "interactionJs": "await MoeSite.toggleTheme();\nMoeSite.motionColor(el, \"#ffb703\", 650);"
+        }),
+    });
+    logic_project.pages[0].blocks.push(Block {
+        id: "blk_head_visible".into(),
+        block_type: "heading".into(),
+        props: serde_json::json!({
+            "text": "加载后出现",
+            "interactionTrigger": "visible",
+            "interactionJs": "MoeSite.alert(\"hi\");"
+        }),
+    });
+    let logic_html = render::render_page_html(&logic_project, &logic_project.pages[0]);
+    assert!(logic_html.contains(
+        "data-interaction=\"await MoeSite.toggleTheme();&#10;MoeSite.motionColor(el, &quot;#ffb703&quot;, 650);\""
+    ) || logic_html.contains(
+        "data-interaction=\"await MoeSite.toggleTheme();\nMoeSite.motionColor(el, &quot;#ffb703&quot;, 650);\""
+    ));
+    assert!(logic_html.contains("data-interaction-on=\"click\""));
+    assert!(logic_html.contains("data-interaction-on=\"visible\""));
+}
+
+#[test]
 fn render_supports_free_position_and_button_direct_style() {
     let (mut project, _) = templates::instantiate("blank", "demo").unwrap();
     let page = &mut project.pages[0];

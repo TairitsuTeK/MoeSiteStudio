@@ -342,6 +342,19 @@ fn validate_block(
                 push_warn("按钮样式设置无效，将使用主按钮样式".into());
             }
             check_choice(block, "align", "left", &VALID_ALIGNS, "对齐方式", &mut push_warn);
+            let action = block.prop_str_or("action", "none");
+            if !crate::models::BUTTON_ACTIONS.contains(&action.as_str()) {
+                push_warn("按钮点击逻辑设置无效，将按普通按钮处理".into());
+            }
+            let anim = block.prop_str_or("anim", "none");
+            if !crate::models::BUTTON_ANIMS.contains(&anim.as_str()) {
+                push_warn("按钮点击动画设置无效，将不使用动画".into());
+            }
+            if matches!(action.as_str(), "scrollTo" | "toggleVisible")
+                && block.prop_str_or("actionTarget", "").trim().is_empty()
+            {
+                push_warn("按钮选择了滚动到元素 / 显示隐藏元素，但还没有填写目标选择器".into());
+            }
         }
         "card" => {
             let title = block.prop_str_or("title", "");

@@ -30,7 +30,6 @@
   <ItemGroup>
     <!-- Rust 核心（moesite_core.dll）：构建前由 cargo 生成；随程序复制并在单文件发布时内嵌 -->
     <None Include="..\..\src-tauri\target\release\moesite_core.dll" Link="moesite_core.dll" CopyToOutputDirectory="PreserveNewest" Condition="Exists('..\..\src-tauri\target\release\moesite_core.dll')" />
-    <None Include="..\..\src-tauri\target\release\WebView2Loader.dll" Link="WebView2Loader.dll" CopyToOutputDirectory="PreserveNewest" Condition="Exists('..\..\src-tauri\target\release\WebView2Loader.dll')" />
   </ItemGroup>
 
 </Project>

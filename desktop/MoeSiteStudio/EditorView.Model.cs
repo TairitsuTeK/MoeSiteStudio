@@ -54,6 +54,26 @@ public partial class EditorView
         _ => "",
     };
 
+    /// <summary>按钮可视化「点击逻辑」选项（无需写代码）。</summary>
+    private static (string, string)[] ButtonActionOptions() => new[]
+    {
+        ("none", "仅跳转 / 无动作"),
+        ("alert", "弹出提示"),
+        ("copy", "复制文字"),
+        ("toggleTheme", "切换深浅色 / 夜间模式"),
+        ("scrollTop", "回到页面顶部"),
+        ("scrollTo", "滚动到指定元素"),
+        ("toggleVisible", "显示 / 隐藏元素"),
+        ("back", "返回上一页"),
+        ("fullscreen", "切换全屏"),
+    };
+
+    private static string ButtonActionLabel(string action)
+    {
+        foreach (var (v, label) in ButtonActionOptions()) if (v == action) return label;
+        return "无动作";
+    }
+
     private static BlockMeta MetaOf(string type)
     {
         if (type == "effect") return new BlockMeta("effect", "特效", "页面动效", "✨", "#7a5af5", "#ece6ff");
@@ -65,6 +85,7 @@ public partial class EditorView
     {
         if (string.IsNullOrEmpty(type)) return false;
         if (type == "effect") return true;
+        if (type.StartsWith("effectcustom:", StringComparison.Ordinal)) return FxPresetStore.Find(type.Substring(13)) != null;
         if (type.StartsWith("effect:", StringComparison.Ordinal)) return EffectOf(type.Substring(7)) != null;
         foreach (var m in Metas) if (m.Type == type) return true;
         return false;
@@ -137,6 +158,22 @@ public partial class EditorView
     private static JsonObject NewBlock(string type)
     {
         JsonObject props;
+        if (type != null && type.StartsWith("effectcustom:", StringComparison.Ordinal))
+        {
+            var preset = FxPresetStore.Find(type.Substring(13));
+            if (preset != null)
+            {
+                props = new JsonObject
+                {
+                    ["effect"] = "custom",
+                    ["fxPresetId"] = preset.Id,
+                    ["fxName"] = preset.Name,
+                    ["fxConfig"] = FxPresetStore.CompactConfig(preset.Config),
+                    ["text"] = "",
+                };
+                return new JsonObject { ["id"] = NewBlockId(), ["type"] = "effect", ["props"] = props };
+            }
+        }
         if (type != null && type.StartsWith("effect:", StringComparison.Ordinal))
         {
             var eff = EffectOf(type.Substring(7));
@@ -156,7 +193,14 @@ public partial class EditorView
                 props = new JsonObject { ["src"] = "", ["alt"] = "", ["caption"] = "", ["width"] = "wide", ["radius"] = 18, ["align"] = "center" };
                 break;
             case "button":
-                props = new JsonObject { ["label"] = "点我一下", ["href"] = "#", ["style"] = "primary", ["align"] = "left", ["newTab"] = false, ["boxRadius"] = 24 };
+                props = new JsonObject
+                {
+                    ["label"] = "点我一下", ["href"] = "#", ["style"] = "primary", ["align"] = "left", ["newTab"] = false, ["boxRadius"] = 24,
+                    ["action"] = "none", ["actionText"] = "你好呀 ✨", ["actionTarget"] = "", ["anim"] = "none", ["animColor"] = "",
+                    ["motionColor"] = false, ["motionColorValue"] = "#ffb703", ["motionColorMs"] = 650,
+                    ["motionSize"] = false, ["motionScale"] = 118, ["motionSizeMs"] = 500,
+                    ["motionPos"] = false, ["motionMove"] = "bounce", ["motionDistance"] = 12, ["motionPosMs"] = 500,
+                };
                 break;
             case "card":
                 props = new JsonObject { ["title"] = "卡片标题", ["text"] = "这里是卡片的介绍文字。", ["image"] = "", ["linkLabel"] = "", ["href"] = "", ["layout"] = "vertical", ["accent"] = true, ["cardRadius"] = 24 };
@@ -243,7 +287,15 @@ public partial class EditorView
             case "button":
             {
                 var href = Pick("href");
-                return "按钮：" + Pick("label") + (href.Length > 0 ? " → " + OneLine(href, 30) : "");
+                var extra = "";
+                var act = J.S(p, "action", "none");
+                if (act.Length > 0 && act != "none") extra += " · 逻辑：" + ButtonActionLabel(act);
+                var motion = new List<string>();
+                if (J.B(p, "motionColor", false)) motion.Add("颜色");
+                if (J.B(p, "motionSize", false)) motion.Add("大小");
+                if (J.B(p, "motionPos", false)) motion.Add("位置");
+                if (motion.Count > 0) extra += " · 运动：" + string.Join("/", motion);
+                return "按钮：" + Pick("label") + (href.Length > 0 ? " → " + OneLine(href, 30) : "") + extra;
             }
             case "card":
             {
@@ -281,6 +333,7 @@ public partial class EditorView
                 return "纯色背景" + (c.Length > 0 ? " · " + OneLine(c, 20) : "");
             }
             case "effect":
+                if (J.S(p, "effect") == "custom") return "特效：自定义 · " + J.S(p, "fxName", "未命名预设");
                 return "特效：" + EffectLabelOf(J.S(p, "effect", "typewriter"));
             case "html":
             {

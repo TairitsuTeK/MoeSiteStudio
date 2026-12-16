@@ -41,8 +41,12 @@ public partial class EditorView : Grid
     private StackPanel _deviceHost;
     private ScrollViewer _blockListScroll;
     private StackPanel _blockListPanel;
+    private TextBlock _blockListTitle;
+    private TextBlock _blockListHint;
     private Border _dropLine;
     private readonly List<Border> _rowElements = new();
+    private readonly List<int> _rowBlockIndices = new();
+    private bool _effectsOnlyList;
     private readonly Dictionary<string, TextBlock> _rowSummaries = new();
     private StackPanel _pageTabsPanel;
     private StackPanel _siteHost;
