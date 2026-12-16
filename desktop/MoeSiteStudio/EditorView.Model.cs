@@ -116,7 +116,7 @@ public partial class EditorView
                 props = new JsonObject { ["src"] = "", ["alt"] = "", ["caption"] = "", ["width"] = "wide", ["radius"] = 18, ["align"] = "center" };
                 break;
             case "button":
-                props = new JsonObject { ["label"] = "点我一下", ["href"] = "#", ["style"] = "primary", ["align"] = "left", ["newTab"] = false };
+                props = new JsonObject { ["label"] = "点我一下", ["href"] = "#", ["style"] = "primary", ["align"] = "left", ["newTab"] = false, ["boxRadius"] = 24 };
                 break;
             case "card":
                 props = new JsonObject { ["title"] = "卡片标题", ["text"] = "这里是卡片的介绍文字。", ["image"] = "", ["linkLabel"] = "", ["href"] = "", ["layout"] = "vertical", ["accent"] = true };

@@ -10,6 +10,7 @@ public static partial class L
         d["背景（背景色 / 渐变，留空 = 透明）"] = "Background (color / gradient, empty = transparent)";
         d["例如：#eef8ff 或 linear-gradient(135deg,#4fb8dc,#6f8cff)"] = "e.g. #eef8ff or linear-gradient(135deg,#4fb8dc,#6f8cff)";
         d["圆角大小"] = "Corner Radius"; d["内边距"] = "Padding";
+        d["仅当区块设置了背景、边框或阴影时圆角才会显示"] = "Radius is shown only when this block has a background, border or shadow";
         d["上外边距"] = "Margin Top"; d["下外边距"] = "Margin Bottom"; d["上间距"] = "Top Spacing"; d["下间距"] = "Bottom Spacing";
         d["最大宽度（0 = 跟随页面容器；也可在预览里拖动左右边 / 右下角缩放）"] = "Max Width (0 = follow page container; also drag edges / corner in preview)";
         d["最小高度（0 = 随内容自适应；也可在预览里拖动底边 / 右下角缩放）"] = "Min Height (0 = fit content; also drag the bottom edge / corner in preview)";
