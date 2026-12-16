@@ -76,6 +76,8 @@ public partial class MainWindow : Window
         };
 
         ShowLanding();
+        PrepareOpenAnimation();
+        Loaded += (s, e) => PlayOpenAnimation();
         Closing += OnWindowClosing;
         SourceInitialized += (s, e) => HookMaximize();
     }

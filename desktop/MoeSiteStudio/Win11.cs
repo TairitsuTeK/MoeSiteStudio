@@ -37,10 +37,12 @@ public static class Win11
             try { int transitions = 0; DwmSetWindowAttribute(hwnd, 3, ref transitions, 4); } catch { }
             if (customFrame)
             {
-                // 保留 WS_MINIMIZEBOX / WS_MAXIMIZEBOX / WS_SYSMENU / WS_THICKFRAME：
-                // 无边框窗口也具备原生 DWM 窗口特征，系统任务栏最小化 / 最大化动画与窗口切换过渡才会生效
+                // 保留 WS_MINIMIZEBOX / WS_MAXIMIZEBOX / WS_SYSMENU / WS_THICKFRAME，并补回 WS_CAPTION：
+                // WPF 的 WindowStyle=None 会把 WS_CAPTION 去掉，而 Windows 11 的 DWM 只有当窗口仍具备标准标题栏样式位时，
+                // 才会播放原生最小化 / 最大化 / 还原动画并绘制系统阴影；WindowChrome 仍把整个窗口当作客户区，不会画出系统标题栏。
                 int style = GetWindowLong(hwnd, -16);
-                style |= 0x00020000 | 0x00010000 | 0x00080000 | 0x00040000;
+                style &= 0x7FFFFFFF; // 去掉 WS_POPUP，避免被当成弹出窗口
+                style |= 0x00020000 | 0x00010000 | 0x00080000 | 0x00040000 | 0x00C00000;
                 SetWindowLong(hwnd, -16, style);
                 // SWP_FRAMECHANGED | SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE：让新的窗口样式立即生效
                 try { SetWindowPos(hwnd, IntPtr.Zero, 0, 0, 0, 0, 0x0020 | 0x0002 | 0x0001 | 0x0004 | 0x0010); } catch { }

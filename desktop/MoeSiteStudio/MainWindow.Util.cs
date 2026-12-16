@@ -97,34 +97,40 @@ public partial class MainWindow
 
     private void OnWindowClosing(object sender, System.ComponentModel.CancelEventArgs e)
     {
-        if (_allowClose)
-        {
-            try { Core.Call("preview.stop", null); } catch { }
-            return;
-        }
-        var editor = _root.Children.OfType<EditorView>().FirstOrDefault();
-        if (editor != null && editor.IsDirty)
+        if (!_closeAnimDone && IsLoaded)
         {
             e.Cancel = true;
-            if (_closePromptOpen) return;
-            _closePromptOpen = true;
-            // 关闭事件中不能直接弹模态窗口，延迟到下一轮消息循环再显示
-            Dispatcher.BeginInvoke(new Action(() =>
+            if (_allowClose)
             {
-                try
+                // 用户已确认退出（或窗口本身没有未保存内容）：播放关闭动画后再真正关闭
+                if (!_closeAnimating) PlayCloseAnimation();
+                return;
+            }
+            var editor = _root.Children.OfType<EditorView>().FirstOrDefault();
+            if (editor != null && editor.IsDirty)
+            {
+                if (_closePromptOpen) return;
+                _closePromptOpen = true;
+                // 关闭事件中不能直接弹模态窗口，延迟到下一轮消息循环再显示
+                Dispatcher.BeginInvoke(new Action(() =>
                 {
-                    var r = Dlg.AskUnsaved(this, "还有未保存的修改", "当前项目还有未保存的修改，退出前要保存吗？",
-                        "保存并退出", "直接退出", "继续编辑");
-                    if (r == UnsavedChoice.Cancel) return;
-                    if (r == UnsavedChoice.Save && !editor.SaveNow()) return;
-                    _allowClose = true;
-                    Close();
-                }
-                finally
-                {
-                    _closePromptOpen = false;
-                }
-            }), DispatcherPriority.Normal);
+                    try
+                    {
+                        var r = Dlg.AskUnsaved(this, "还有未保存的修改", "当前项目还有未保存的修改，退出前要保存吗？",
+                            "保存并退出", "直接退出", "继续编辑");
+                        if (r == UnsavedChoice.Cancel) return;
+                        if (r == UnsavedChoice.Save && !editor.SaveNow()) return;
+                        _allowClose = true;
+                        Close();
+                    }
+                    finally
+                    {
+                        _closePromptOpen = false;
+                    }
+                }), DispatcherPriority.Normal);
+                return;
+            }
+            if (!_closeAnimating) PlayCloseAnimation();
             return;
         }
         try { Core.Call("preview.stop", null); } catch { }

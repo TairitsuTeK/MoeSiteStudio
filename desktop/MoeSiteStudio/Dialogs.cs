@@ -4,6 +4,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 
 namespace MoeSiteStudio;
 
@@ -80,7 +81,8 @@ public static class Dlg
         var choice = UnsavedChoice.Cancel;
         var dlg = new Window
         {
-            Title = L.T(heading), Owner = owner, Width = 500, SizeToContent = SizeToContent.Height,
+            // 卡片贴满窗口（去掉原先 18px 透明阴影边距），宽度相应减去 36，内容布局保持不变
+            Title = L.T(heading), Owner = owner, Width = 464, SizeToContent = SizeToContent.Height,
             WindowStyle = WindowStyle.None, AllowsTransparency = true, Background = Brushes.Transparent,
             ResizeMode = ResizeMode.NoResize, ShowInTaskbar = false, WindowStartupLocation = WindowStartupLocation.CenterOwner,
             FontFamily = owner?.FontFamily ?? new FontFamily("Microsoft YaHei UI, Segoe UI"),
@@ -88,8 +90,8 @@ public static class Dlg
         };
         var card = new Border
         {
-            Margin = new Thickness(18), Background = Ui.BrBg, BorderBrush = Ui.BrBorder, BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(20), Padding = new Thickness(22, 16, 22, 20), Effect = Ui.Shadow(28, 6, 0.22),
+            Margin = new Thickness(0), Background = Ui.BrBg, BorderBrush = Ui.BrBorder, BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(20), Padding = new Thickness(22, 16, 22, 20),
         };
         var root = new StackPanel();
 
@@ -153,6 +155,31 @@ public static class Dlg
 
         card.Child = root;
         dlg.Content = card;
+        var openTt = new TranslateTransform(0, 10);
+        card.RenderTransform = openTt;
+        card.Opacity = 0;
+        dlg.Loaded += (s, e) =>
+        {
+            var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
+            card.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(170)) { EasingFunction = ease });
+            openTt.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(10, 0, TimeSpan.FromMilliseconds(190)) { EasingFunction = ease });
+        };
+        bool closing = false, closed = false;
+        dlg.Closing += (s, e) =>
+        {
+            if (closed || !dlg.IsLoaded) return;
+            e.Cancel = true;
+            if (closing) return;
+            closing = true;
+            var ease = new CubicEase { EasingMode = EasingMode.EaseIn };
+            var dur = TimeSpan.FromMilliseconds(130);
+            var fade = new DoubleAnimation(1, 0, dur) { EasingFunction = ease };
+            fade.Completed += (a, b) => { closed = true; dlg.Close(); };
+            card.BeginAnimation(UIElement.OpacityProperty, fade);
+            var tt = new TranslateTransform(0, 0);
+            card.RenderTransform = tt;
+            tt.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(0, 8, dur) { EasingFunction = ease });
+        };
         dlg.PreviewKeyDown += (s, e) =>
         {
             if (e.Key == Key.Escape) { choice = UnsavedChoice.Cancel; dlg.Close(); e.Handled = true; }
