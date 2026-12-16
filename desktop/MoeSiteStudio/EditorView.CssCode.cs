@@ -35,8 +35,16 @@ public partial class EditorView
         var bg = J.S(p, "boxBg").Trim();
         if (bg.Length > 0) Add("background", bg);
         AddInt("padding", "boxPadding", 0, type == "button" ? 120 : 160);
-        AddInt("border-radius", "boxRadius", 0, 96);
-        if (type == "button" && !p.ContainsKey("boxRadius")) Add("border-radius", "24px");
+        if (type == "card")
+        {
+            var cr = Math.Clamp(J.I(p, "cardRadius", 24), 0, 96);
+            Add("border-radius", cr + "px");
+        }
+        else
+        {
+            AddInt("border-radius", "boxRadius", 0, 96);
+            if (type == "button" && !p.ContainsKey("boxRadius")) Add("border-radius", "24px");
+        }
         AddInt("margin-top", "boxMarginTop", 0, 240);
         AddInt("margin-bottom", "boxMarginBottom", 0, 240);
         var mw = J.I(p, "boxMaxWidth", 0);

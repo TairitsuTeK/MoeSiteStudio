@@ -854,9 +854,12 @@ fn render_card_inner(block: &Block, project: &Project) -> (String, String) {
     card.push_str("</div>");
 
     let accent_class = if accent { " card-accent" } else { "" };
+    let radius_style = prop_int(block, "cardRadius")
+        .map(|v| format!(" style=\"border-radius:{}px;\"", v.clamp(0, 96)))
+        .unwrap_or_default();
     (
         "block-card reveal".to_string(),
-        format!("<article class=\"card card-{layout}{accent_class}\">{card}</article>"),
+        format!("<article class=\"card card-{layout}{accent_class}\"{radius_style}>{card}</article>"),
     )
 }
 

@@ -857,6 +857,32 @@ fn render_supports_extended_blocks_and_box_freedom() {
 }
 
 #[test]
+fn render_supports_card_corner_radius() {
+    let (mut project, _) = templates::instantiate("blank", "demo").unwrap();
+    let page = &mut project.pages[0];
+    page.blocks.clear();
+    page.blocks.push(Block {
+        id: "blk_card0".into(),
+        block_type: "card".into(),
+        props: serde_json::json!({ "title": "卡片", "text": "正文", "cardRadius": 0 }),
+    });
+    page.blocks.push(Block {
+        id: "blk_card1".into(),
+        block_type: "card".into(),
+        props: serde_json::json!({ "title": "卡片2", "text": "正文", "cardRadius": 18 }),
+    });
+    page.blocks.push(Block {
+        id: "blk_card2".into(),
+        block_type: "card".into(),
+        props: serde_json::json!({ "title": "卡片3", "text": "正文" }),
+    });
+    let html = render::render_page_html(&project, &project.pages[0]);
+    assert!(html.contains("<article class=\"card card-vertical\" style=\"border-radius:0px;\">"));
+    assert!(html.contains("<article class=\"card card-vertical\" style=\"border-radius:18px;\">"));
+    assert!(html.contains("<article class=\"card card-vertical\">"));
+}
+
+#[test]
 fn render_supports_free_position_and_button_direct_style() {
     let (mut project, _) = templates::instantiate("blank", "demo").unwrap();
     let page = &mut project.pages[0];

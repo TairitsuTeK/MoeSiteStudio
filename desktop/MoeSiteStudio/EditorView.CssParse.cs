@@ -14,7 +14,7 @@ public partial class EditorView
         var p = PropsOf(block);
         var type = J.S(block, "type");
         // 以当前编辑器内容为准：先清空已知样式属性，再按解析结果重新写入（这样删除某一行也会同步移除对应设置）
-        foreach (var k in new[] { "boxBg", "boxPadding", "boxRadius", "boxMarginTop", "boxMarginBottom", "boxMaxWidth", "boxMinHeight", "boxShadow", "boxBorder", "color", "fontSize", "btnWidth", "btnHeight" })
+        foreach (var k in new[] { "boxBg", "boxPadding", "boxRadius", "cardRadius", "boxMarginTop", "boxMarginBottom", "boxMaxWidth", "boxMinHeight", "boxShadow", "boxBorder", "color", "fontSize", "btnWidth", "btnHeight" })
             p.Remove(k);
         var isFree = J.S(p, "align") == "free";
         if (isFree) { p.Remove("freeX"); p.Remove("freeY"); }
@@ -37,7 +37,12 @@ public partial class EditorView
                     if (TryPx(val, out var pad) && pad >= 0 && pad <= 160) p["boxPadding"] = pad; else custom.Add(decl + ";");
                     break;
                 case "border-radius":
-                    if (TryPx(val, out var rad) && rad >= 0 && rad <= 96) p["boxRadius"] = rad; else custom.Add(decl + ";");
+                    if (type == "card")
+                    {
+                        if (TryPx(val, out var crad) && crad >= 0 && crad <= 96) p["cardRadius"] = crad; else custom.Add(decl + ";");
+                    }
+                    else if (TryPx(val, out var rad) && rad >= 0 && rad <= 96) p["boxRadius"] = rad;
+                    else custom.Add(decl + ";");
                     break;
                 case "margin-top":
                     if (TryPx(val, out var mt) && mt >= 0 && mt <= 240) p["boxMarginTop"] = mt; else custom.Add(decl + ";");

@@ -106,7 +106,12 @@ public partial class EditorView
                 hasBg = t.Trim().Length > 0;
                 UpdateRadius();
             }), "例如：#eef8ff 或 linear-gradient(135deg,#4fb8dc,#6f8cff)"));
-            if (!isImage)
+            if (type == "card")
+            {
+                // 卡片自带独立的卡片表面：圆角直接作用于卡片本身
+                fields.Add(Ui.Field("卡片圆角", Ui.SliderRow(0, 64, J.I(p, "cardRadius", 24), "px", v => PatchProp("cardRadius", v))));
+            }
+            else if (!isImage)
             {
                 radiusField = Ui.Field("圆角大小", Ui.SliderRow(0, 64, J.I(p, "boxRadius", 0), "px", v => PatchProp("boxRadius", v)),
                     "仅当区块设置了背景、边框或阴影时圆角才会显示");

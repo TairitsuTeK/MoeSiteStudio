@@ -119,7 +119,7 @@ public partial class EditorView
                 props = new JsonObject { ["label"] = "点我一下", ["href"] = "#", ["style"] = "primary", ["align"] = "left", ["newTab"] = false, ["boxRadius"] = 24 };
                 break;
             case "card":
-                props = new JsonObject { ["title"] = "卡片标题", ["text"] = "这里是卡片的介绍文字。", ["image"] = "", ["linkLabel"] = "", ["href"] = "", ["layout"] = "vertical", ["accent"] = true };
+                props = new JsonObject { ["title"] = "卡片标题", ["text"] = "这里是卡片的介绍文字。", ["image"] = "", ["linkLabel"] = "", ["href"] = "", ["layout"] = "vertical", ["accent"] = true, ["cardRadius"] = 24 };
                 break;
             case "divider":
                 props = new JsonObject { ["style"] = "gradient", ["color"] = "", ["width"] = "full" };
