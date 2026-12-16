@@ -55,7 +55,7 @@ public partial class EditorView
     {
         var p = PropsOf(block);
         var type = J.S(block, "type");
-        bool isDivider = type == "divider", isSpacer = type == "spacer", isButton = type == "button", isImage = type == "image";
+        bool isDivider = type == "divider", isSpacer = type == "spacer", isButton = type == "button", isImage = type == "image", isColorBlock = type == "colorblock";
         var fields = new List<UIElement>();
 
         UIElement PaddingField() => Ui.Field("内边距", Ui.SliderRow(0, 96, J.I(p, "boxPadding", 0), "px", v => PatchProp("boxPadding", v)));
@@ -75,6 +75,13 @@ public partial class EditorView
         {
             fields.Add(MarginTopField());
             fields.Add(MarginBottomField());
+        }
+        else if (isColorBlock)
+        {
+            // 纯色背景的颜色 / 高度 / 圆角在「背景」标签里设置，这里只保留位置和宽度
+            fields.Add(MarginTopField());
+            fields.Add(MarginBottomField());
+            fields.Add(MaxWidthField());
         }
         else if (isButton)
         {

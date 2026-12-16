@@ -3,6 +3,7 @@ using System.Text.Json.Nodes;
 using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Media;
+using System.Windows.Threading;
 
 namespace MoeSiteStudio;
 
@@ -96,13 +97,35 @@ public partial class MainWindow
 
     private void OnWindowClosing(object sender, System.ComponentModel.CancelEventArgs e)
     {
+        if (_allowClose)
+        {
+            try { Core.Call("preview.stop", null); } catch { }
+            return;
+        }
         var editor = _root.Children.OfType<EditorView>().FirstOrDefault();
         if (editor != null && editor.IsDirty)
         {
-            var r = MessageBox.Show(this, "当前项目还有未保存的修改，退出前要保存吗？\n\n是：保存并退出　否：直接退出　取消：留在编辑器",
-                "萌站工坊", MessageBoxButton.YesNoCancel, MessageBoxImage.Question);
-            if (r == MessageBoxResult.Cancel) { e.Cancel = true; return; }
-            if (r == MessageBoxResult.Yes && !editor.SaveNow()) { e.Cancel = true; return; }
+            e.Cancel = true;
+            if (_closePromptOpen) return;
+            _closePromptOpen = true;
+            // 关闭事件中不能直接弹模态窗口，延迟到下一轮消息循环再显示
+            Dispatcher.BeginInvoke(new Action(() =>
+            {
+                try
+                {
+                    var r = Dlg.AskUnsaved(this, "还有未保存的修改", "当前项目还有未保存的修改，退出前要保存吗？",
+                        "保存并退出", "直接退出", "继续编辑");
+                    if (r == UnsavedChoice.Cancel) return;
+                    if (r == UnsavedChoice.Save && !editor.SaveNow()) return;
+                    _allowClose = true;
+                    Close();
+                }
+                finally
+                {
+                    _closePromptOpen = false;
+                }
+            }), DispatcherPriority.Normal);
+            return;
         }
         try { Core.Call("preview.stop", null); } catch { }
     }

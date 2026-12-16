@@ -26,6 +26,8 @@ public static partial class Ui
         res[typeof(ListBox)] = MakeListBoxStyle();
         res[typeof(ListBoxItem)] = MakeListBoxItemStyle();
         res[typeof(ToolTip)] = MakeToolTipStyle();
+        res[typeof(ContextMenu)] = MakeContextMenuStyle();
+        res[typeof(MenuItem)] = MakeMenuItemStyle();
         res[typeof(ScrollBar)] = MakeScrollBarStyle();
         res[typeof(Slider)] = MakeSliderStyle();
         return res;

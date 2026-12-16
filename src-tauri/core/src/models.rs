@@ -9,8 +9,8 @@ use serde_json::Value;
 /// 当前 `project.json` 的格式版本。
 pub const FORMAT_VERSION: u32 = 1;
 
-/// 支持的全部区块类型（含高自由度的 html 区块与 7 种扩展区块）。
-pub const BLOCK_TYPES: [&str; 14] = [
+/// 支持的全部区块类型（含高自由度的 html 区块与扩展区块）。
+pub const BLOCK_TYPES: [&str; 16] = [
     "heading",
     "paragraph",
     "image",
@@ -24,7 +24,19 @@ pub const BLOCK_TYPES: [&str; 14] = [
     "links",
     "gallery",
     "spacer",
+    "colorblock",
+    "effect",
     "html",
+];
+
+/// 效果库内置特效类型。
+pub const EFFECT_TYPES: [&str; 6] = [
+    "typewriter",
+    "gradienttext",
+    "floatcard",
+    "petals",
+    "stars",
+    "cursor-glow",
 ];
 
 /// 默认主题色（水色系），与前端预设 THEME_PRESETS[0] 保持一致。

@@ -242,6 +242,47 @@ public static partial class Ui
         return b;
     }
 
+    /// <summary>圆角卡片式按钮（用于组件库 / 效果库磁贴）：支持点击与 UIA 无障碍调用，带悬停高亮与缩放。</summary>
+    public static Button TileButton(UIElement content, Action onClick)
+    {
+        var b = new Button
+        {
+            Content = content,
+            Background = BrPanelSoft,
+            BorderBrush = BrBorder,
+            BorderThickness = new Thickness(1),
+            Padding = new Thickness(6),
+            Cursor = Cursors.Hand,
+            HorizontalContentAlignment = HorizontalAlignment.Stretch,
+            VerticalContentAlignment = VerticalAlignment.Center,
+        };
+        var bd = new FrameworkElementFactory(typeof(Border), "bd");
+        bd.SetValue(Border.CornerRadiusProperty, new CornerRadius(11));
+        bd.SetValue(Border.BackgroundProperty, new TemplateBindingExtension(Button.BackgroundProperty));
+        bd.SetValue(Border.BorderBrushProperty, new TemplateBindingExtension(Button.BorderBrushProperty));
+        bd.SetValue(Border.BorderThicknessProperty, new TemplateBindingExtension(Button.BorderThicknessProperty));
+        bd.SetValue(Border.PaddingProperty, new TemplateBindingExtension(Button.PaddingProperty));
+        var cp = new FrameworkElementFactory(typeof(ContentPresenter));
+        cp.SetValue(FrameworkElement.HorizontalAlignmentProperty, HorizontalAlignment.Stretch);
+        cp.SetValue(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Center);
+        bd.AppendChild(cp);
+        var tpl = new ControlTemplate(typeof(Button)) { VisualTree = bd };
+        var hover = new Trigger { Property = UIElement.IsMouseOverProperty, Value = true };
+        hover.Setters.Add(new Setter(Border.BackgroundProperty, BrHover, "bd"));
+        hover.Setters.Add(new Setter(Border.BorderBrushProperty, BrPrimary, "bd"));
+        var pressed = new Trigger { Property = ButtonBase.IsPressedProperty, Value = true };
+        pressed.Setters.Add(new Setter(UIElement.OpacityProperty, 0.82, "bd"));
+        var disabled = new Trigger { Property = UIElement.IsEnabledProperty, Value = false };
+        disabled.Setters.Add(new Setter(UIElement.OpacityProperty, 0.45, "bd"));
+        tpl.Triggers.Add(hover);
+        tpl.Triggers.Add(pressed);
+        tpl.Triggers.Add(disabled);
+        b.Template = tpl;
+        b.Click += (s, e) => onClick?.Invoke();
+        AddHoverScale(b, 1.035, 130);
+        return b;
+    }
+
     public static TextBox Input(string value, Action<string> onChange = null, bool multiline = false, double height = double.NaN)
     {
         var tb = new TextBox

@@ -7,11 +7,102 @@ using System.Windows.Media;
 
 namespace MoeSiteStudio;
 
-/// <summary>通用小对话框：确认、输入框、颜色选择。</summary>
+public enum UnsavedChoice { Save, Discard, Cancel }
+
+/// <summary>通用小对话框：确认、输入框、颜色选择、未保存退出确认。</summary>
 public static class Dlg
 {
     public static bool Confirm(Window owner, string title, string message)
         => MessageBox.Show(owner, message, title, MessageBoxButton.OKCancel, MessageBoxImage.Question) == MessageBoxResult.OK;
+
+    /// <summary>现代化的未保存修改确认窗口：保存 / 不保存 / 继续编辑。</summary>
+    public static UnsavedChoice AskUnsaved(Window owner, string heading, string message,
+        string saveLabel = "保存并退出", string discardLabel = "直接退出", string cancelLabel = "继续编辑")
+    {
+        var choice = UnsavedChoice.Cancel;
+        var dlg = new Window
+        {
+            Title = L.T(heading), Owner = owner, Width = 500, SizeToContent = SizeToContent.Height,
+            WindowStyle = WindowStyle.None, AllowsTransparency = true, Background = Brushes.Transparent,
+            ResizeMode = ResizeMode.NoResize, ShowInTaskbar = false, WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            FontFamily = owner?.FontFamily ?? new FontFamily("Microsoft YaHei UI, Segoe UI"),
+            FontSize = 13.5 * Ui.FontScale,
+        };
+        var card = new Border
+        {
+            Margin = new Thickness(18), Background = Ui.BrBg, BorderBrush = Ui.BrBorder, BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(20), Padding = new Thickness(22, 16, 22, 20), Effect = Ui.Shadow(28, 6, 0.22),
+        };
+        var root = new StackPanel();
+
+        // 标题栏（可拖动）
+        var head = new DockPanel { Background = Brushes.Transparent };
+        var close = new Border
+        {
+            Width = 28, Height = 28, CornerRadius = new CornerRadius(9), Background = Brushes.Transparent, Cursor = Cursors.Hand,
+            Child = new TextBlock { Text = "✕", FontSize = 11, Foreground = Ui.BrMuted, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center },
+            ToolTip = L.T("关闭"),
+        };
+        close.MouseEnter += (s, e) => close.Background = Ui.BrHover;
+        close.MouseLeave += (s, e) => close.Background = Brushes.Transparent;
+        close.MouseLeftButtonDown += (s, e) => { choice = UnsavedChoice.Cancel; dlg.Close(); };
+        DockPanel.SetDock(close, Dock.Right);
+        head.Children.Add(close);
+        var titleRow = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+        titleRow.Children.Add(new Border
+        {
+            Width = 28, Height = 28, CornerRadius = new CornerRadius(9), Background = Ui.BrGrad,
+            Child = new TextBlock { Text = "✦", Foreground = Brushes.White, FontSize = 13, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center },
+        });
+        var title = Ui.Text(heading, 14.5, Ui.BrText, bold: true);
+        title.Margin = new Thickness(9, 0, 0, 0);
+        titleRow.Children.Add(title);
+        head.Children.Add(titleRow);
+        head.MouseLeftButtonDown += (s, e) => { if (e.ButtonState == MouseButtonState.Pressed) { try { dlg.DragMove(); } catch { } } };
+        root.Children.Add(head);
+
+        // 内容区：警告图标 + 提示文字
+        var body = new Grid { Margin = new Thickness(0, 16, 0, 18) };
+        body.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        body.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        body.Children.Add(new Border
+        {
+            Width = 46, Height = 46, CornerRadius = new CornerRadius(14), Background = Ui.BrWarnBg, VerticalAlignment = VerticalAlignment.Top,
+            Child = new TextBlock { Text = "⚠", FontSize = 20, Foreground = Ui.BrWarn, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center },
+        });
+        var texts = new StackPanel { Margin = new Thickness(13, 1, 0, 0) };
+        texts.Children.Add(Ui.Text(message, 13, Ui.BrText, bold: true, wrap: true));
+        var sub = Ui.Text("保存后可以随时继续编辑；不保存将丢失这次修改。", 11.5, Ui.BrMuted, wrap: true);
+        sub.Margin = new Thickness(0, 6, 0, 0);
+        texts.Children.Add(sub);
+        Grid.SetColumn(texts, 1);
+        body.Children.Add(texts);
+        root.Children.Add(body);
+
+        // 操作按钮
+        var row = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
+        var cancelBtn = Ui.Btn(cancelLabel, false, () => { choice = UnsavedChoice.Cancel; dlg.Close(); });
+        var discardBtn = Ui.Btn(discardLabel, false, () => { choice = UnsavedChoice.Discard; dlg.Close(); });
+        discardBtn.Foreground = Ui.BrDanger;
+        discardBtn.BorderBrush = Ui.BrDanger;
+        discardBtn.Margin = new Thickness(8, 0, 0, 0);
+        var saveBtn = Ui.Btn(saveLabel, true, () => { choice = UnsavedChoice.Save; dlg.Close(); });
+        saveBtn.Margin = new Thickness(8, 0, 0, 0);
+        row.Children.Add(cancelBtn);
+        row.Children.Add(discardBtn);
+        row.Children.Add(saveBtn);
+        root.Children.Add(row);
+
+        card.Child = root;
+        dlg.Content = card;
+        dlg.PreviewKeyDown += (s, e) =>
+        {
+            if (e.Key == Key.Escape) { choice = UnsavedChoice.Cancel; dlg.Close(); e.Handled = true; }
+            else if (e.Key == Key.Enter) { choice = UnsavedChoice.Save; dlg.Close(); e.Handled = true; }
+        };
+        dlg.ShowDialog();
+        return choice;
+    }
 
     public static string Prompt(Window owner, string title, string label, string initial)
     {

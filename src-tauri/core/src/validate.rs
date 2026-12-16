@@ -418,6 +418,23 @@ fn validate_block(
                 push_warn("间距高度应在 0～400 之间，将使用默认值".into());
             }
         }
+        "colorblock" => {
+            check_optional_color(block, "color", &mut push_warn);
+            let height = block.prop_i64_or("height", 140);
+            if !(20..=1200).contains(&height) {
+                push_warn("纯色背景高度应在 20～1200 之间，将使用默认值".into());
+            }
+            let radius = block.prop_i64_or("radius", 18);
+            if !(0..=64).contains(&radius) {
+                push_warn("纯色背景圆角应在 0～64 之间，将使用默认值".into());
+            }
+        }
+        "effect" => {
+            let kind = block.prop_str_or("effect", "typewriter");
+            if !crate::models::EFFECT_TYPES.contains(&kind.as_str()) {
+                push_warn("未知的特效类型，将使用打字机文字效果".into());
+            }
+        }
         "html" => {
             if block.prop_str_or("html", "").trim().is_empty() {
                 push_warn("自定义 HTML 区块还没有填写内容".into());

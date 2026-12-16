@@ -1,6 +1,7 @@
 using System.Text.Json.Nodes;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 
@@ -87,6 +88,8 @@ public partial class EditorView
             var active = pid == _pageId;
             var tabBtn = Ui.Btn((J.B(p, "isHome", false) ? "🏠 " : "📄 ") + title, active, () => SwitchPage(pid), small: true);
             tabBtn.Margin = new Thickness(0, 0, 4, 0);
+            tabBtn.ToolTip = L.T("左键切换页面 · 右键重命名 / 删除");
+            tabBtn.ContextMenu = BuildPageContextMenu(p);
             if (active)
             {
                 tabBtn.Background = Ui.BrGrad;
@@ -94,21 +97,30 @@ public partial class EditorView
                 tabBtn.BorderBrush = Brushes.Transparent;
             }
             _pageTabsPanel.Children.Add(tabBtn);
-            if (active)
+            if (active && !J.B(p, "isHome", false))
             {
-                var rename = Ui.Btn("✎", false, () => RenamePage(p), small: true);
-                rename.Margin = new Thickness(0, 0, 2, 0);
-                rename.ToolTip = "重命名当前页面";
-                _pageTabsPanel.Children.Add(rename);
-                if (!J.B(p, "isHome", false))
-                {
-                    var del = Ui.Btn("✕", false, () => DeletePage(p), small: true);
-                    del.Margin = new Thickness(0, 0, 6, 0);
-                    del.ToolTip = "删除当前页面";
-                    _pageTabsPanel.Children.Add(del);
-                }
+                var del = Ui.Btn("✕", false, () => DeletePage(p), small: true);
+                del.Margin = new Thickness(0, 0, 6, 0);
+                del.ToolTip = "删除当前页面";
+                _pageTabsPanel.Children.Add(del);
             }
         }
+    }
+
+    /// <summary>页面标签的右键菜单：重命名（以及非首页的删除）。</summary>
+    private ContextMenu BuildPageContextMenu(JsonObject page)
+    {
+        var menu = new ContextMenu();
+        var rename = new MenuItem { Header = L.T("✎ 重命名页面") };
+        rename.Click += (s, e) => RenamePage(page);
+        menu.Items.Add(rename);
+        if (!J.B(page, "isHome", false))
+        {
+            var del = new MenuItem { Header = L.T("🗑 删除页面") };
+            del.Click += (s, e) => DeletePage(page);
+            menu.Items.Add(del);
+        }
+        return menu;
     }
 
     private static string Slugify(string title)
@@ -185,10 +197,10 @@ public partial class EditorView
     private bool ConfirmLeave()
     {
         if (!_dirty) return true;
-        var r = MessageBox.Show(_win, "当前项目还有未保存的修改，要先保存再返回首页吗？\n\n是：保存并返回　否：不保存返回　取消：留在编辑器",
-            "萌站工坊", MessageBoxButton.YesNoCancel, MessageBoxImage.Question);
-        if (r == MessageBoxResult.Cancel) return false;
-        if (r == MessageBoxResult.Yes) return SaveNow();
+        var r = Dlg.AskUnsaved(_win, "还有未保存的修改", "当前项目还有未保存的修改，要先保存再返回首页吗？",
+            "保存并返回", "不保存返回", "继续编辑");
+        if (r == UnsavedChoice.Cancel) return false;
+        if (r == UnsavedChoice.Save) return SaveNow();
         return true;
     }
 
@@ -234,61 +246,106 @@ public partial class EditorView
     private UIElement BuildLibrary()
     {
         var sp = new StackPanel();
-        var head = new DockPanel { Margin = new Thickness(2, 0, 0, 6) };
-        var headTitle = Ui.Text("🧩 组件库", 14.5, Ui.BrText, bold: true);
-        DockPanel.SetDock(headTitle, Dock.Left);
-        head.Children.Add(headTitle);
-        var hint = Ui.Text("单击添加 · 拖拽到结构或页面", 10.5, Ui.BrMuted);
-        hint.Margin = new Thickness(8, 0, 0, 0);
-        hint.TextTrimming = TextTrimming.CharacterEllipsis;
-        head.Children.Add(hint);
-        sp.Children.Add(head);
-        var wrap = new WrapPanel();
-        foreach (var meta in Metas) wrap.Children.Add(BuildLibraryTile(meta));
-        sp.Children.Add(wrap);
+        // 顶部标签页：组件库 / 效果库（点击切换）
+        _libraryTabBar = new Grid { Margin = new Thickness(0, 0, 0, 7) };
+        _libraryTabBar.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        _libraryTabBar.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        sp.Children.Add(_libraryTabBar);
+        _libraryHint = Ui.Text("", 10.5, Ui.BrMuted);
+        _libraryHint.Margin = new Thickness(2, 0, 0, 5);
+        _libraryHint.TextTrimming = TextTrimming.CharacterEllipsis;
+        sp.Children.Add(_libraryHint);
+        _libraryTilesHost = new StackPanel();
+        sp.Children.Add(_libraryTilesHost);
+        RefreshLibrary();
         return sp;
     }
 
-    private Border BuildLibraryTile(BlockMeta meta)
+    private void RefreshLibrary()
+    {
+        if (_libraryTabBar == null || _libraryTilesHost == null) return;
+        _libraryTabBar.Children.Clear();
+        var compTab = Ui.Btn("🧩 组件库", _libraryTab != "effects", () =>
+        {
+            if (_libraryTab == "components") return;
+            _libraryTab = "components";
+            RefreshLibrary();
+        }, small: true);
+        compTab.Margin = new Thickness(0, 0, 3, 0);
+        compTab.HorizontalAlignment = HorizontalAlignment.Stretch;
+        Grid.SetColumn(compTab, 0);
+        _libraryTabBar.Children.Add(compTab);
+        var fxTab = Ui.Btn("✨ 效果库", _libraryTab == "effects", () =>
+        {
+            if (_libraryTab == "effects") return;
+            _libraryTab = "effects";
+            RefreshLibrary();
+        }, small: true);
+        fxTab.Margin = new Thickness(3, 0, 0, 0);
+        fxTab.HorizontalAlignment = HorizontalAlignment.Stretch;
+        Grid.SetColumn(fxTab, 1);
+        _libraryTabBar.Children.Add(fxTab);
+
+        var wrap = new WrapPanel();
+        if (_libraryTab == "effects")
+        {
+            _libraryHint.Text = L.T("单击添加特效 · 拖拽到结构或页面");
+            foreach (var eff in Effects)
+                wrap.Children.Add(BuildLibraryTile("effect:" + eff.Id, eff.Label, eff.Hint, eff.Glyph, eff.Tone, eff.ToneBg, true));
+        }
+        else
+        {
+            _libraryHint.Text = L.T("单击添加 · 拖拽到结构或页面");
+            foreach (var meta in Metas)
+                wrap.Children.Add(BuildLibraryTile(meta.Type, meta.Label, meta.Hint, meta.Glyph, meta.Tone, meta.ToneBg, false));
+        }
+        _libraryTilesHost.Children.Clear();
+        _libraryTilesHost.Children.Add(wrap);
+    }
+
+    private Button BuildLibraryTile(string payload, string label, string hint, string glyph, string tone, string toneBg, bool isEffect)
     {
         var row = new Grid { VerticalAlignment = VerticalAlignment.Center };
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         row.Children.Add(new Border
         {
-            Width = 26, Height = 26, CornerRadius = new CornerRadius(8), Background = Ui.HexBrush(meta.ToneBg, Ui.BrSoftBg),
+            Width = 26, Height = 26, CornerRadius = new CornerRadius(8), Background = Ui.HexBrush(toneBg, Ui.BrSoftBg),
             Child = new TextBlock
             {
-                Text = meta.Glyph, FontSize = meta.Glyph.Length > 2 ? 9.5 : 12.5, FontWeight = FontWeights.Bold,
-                Foreground = Ui.HexBrush(meta.Tone, Ui.BrPrimaryStrong), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
+                Text = glyph, FontSize = glyph.Length > 2 ? 9.5 : 12.5, FontWeight = FontWeights.Bold,
+                Foreground = Ui.HexBrush(tone, Ui.BrPrimaryStrong), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
             },
         });
-        var lab = Ui.Text(meta.Label, 12, Ui.BrText, bold: true);
+        var lab = Ui.Text(label, 12, Ui.BrText, bold: true);
         lab.Margin = new Thickness(6, 0, 0, 0);
         lab.TextTrimming = TextTrimming.CharacterEllipsis;
         Grid.SetColumn(lab, 1);
         row.Children.Add(lab);
-        var type = meta.Type;
-        var tile = new Border
+        var type = payload;
+        var tile = Ui.TileButton(row, () =>
         {
-            Width = 122, Margin = new Thickness(2, 0, 2, 5), Padding = new Thickness(6), CornerRadius = new CornerRadius(11),
-            Background = Ui.BrPanelSoft, BorderBrush = Ui.BrBorder, BorderThickness = new Thickness(1), Cursor = Cursors.Hand,
-            Child = row,
-            ToolTip = L.IsEn
-                ? $"{L.T(meta.Label)}: {L.T(meta.Hint)}\nClick to add after the selected block, or drag onto the structure list / page"
-                : $"{meta.Label}：{meta.Hint}\n单击添加到选中区块之后，或按住拖到结构列表 / 页面上",
-        };
+            if (_suppressTileClick) return;
+            AddBlock(type, InsertIndexAfterSelection());
+        });
+        tile.Width = 122;
+        tile.Margin = new Thickness(2, 0, 2, 5);
+        System.Windows.Automation.AutomationProperties.SetName(tile, L.T(label));
+        tile.ToolTip = L.IsEn
+            ? (isEffect
+                ? $"Effect · {L.T(label)}: {L.T(hint)}\nClick to add after the selected block, or drag onto the structure list / page"
+                : $"{L.T(label)}: {L.T(hint)}\nClick to add after the selected block, or drag onto the structure list / page")
+            : (isEffect
+                ? $"特效 · {label}：{hint}\n单击添加到选中区块之后，或按住拖到结构列表 / 页面上"
+                : $"{label}：{hint}\n单击添加到选中区块之后，或按住拖到结构列表 / 页面上");
         // 记录按下位置与拖拽载荷；真正的拖拽由 EditorView 根部的 PreviewMouseMove 启动，
-        // 单击则由根部 PreviewMouseLeftButtonUp 处理（这样即使鼠标快速移出方块也不会丢失事件）。
+        // 普通单击由按钮的 Click 事件触发添加（这样即使鼠标快速移出方块也不会丢失事件）。
         tile.PreviewMouseLeftButtonDown += (s, e) =>
         {
             _dragStartPoint = e.GetPosition(this);
             _dragPayload = type;
             _dragTile = tile;
         };
-        tile.MouseEnter += (s, e) => tile.BorderBrush = Ui.BrPrimary;
-        tile.MouseLeave += (s, e) => tile.BorderBrush = Ui.BrBorder;
-        Ui.AddHoverScale(tile, 1.035, 130);
         return tile;
     }
 
@@ -466,11 +523,12 @@ public partial class EditorView
         var row = new Border
         {
             Background = Ui.BrPanelSoft, BorderBrush = Ui.BrBorder, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(11),
-            Padding = new Thickness(5), Margin = new Thickness(0, 0, 0, 5), Child = grid, Cursor = Cursors.Hand, Tag = id,
+            Padding = new Thickness(5), Margin = new Thickness(0, 0, 0, 5), Child = grid, Cursor = Cursors.Hand, Tag = id, Focusable = true,
         };
         row.MouseLeftButtonDown += (s, e) =>
         {
             _dragStartPoint = e.GetPosition(this);
+            try { row.Focus(); } catch { }
             if (e.ClickCount == 2)
             {
                 _dragPayload = null;
@@ -527,12 +585,17 @@ public partial class EditorView
         var blocks = Blocks();
         if (blocks == null) return;
         var block = NewBlock(type);
+        var actualType = J.S(block, "type");
+        var isEffect = actualType == "effect";
+        var label = isEffect ? EffectLabelOf(J.S(PropsOf(block), "effect")) : MetaOf(actualType).Label;
         index = Math.Clamp(index, 0, blocks.Count);
         blocks.Insert(index, block);
         _blockId = J.S(block, "id");
         _justAddedId = _blockId; // 下一次预览刷新时播放新组件入场动画
         AfterStructureChange();
-        _win.Toast($"已添加「{MetaOf(type).Label}」：单击文字可直接修改，双击在中间打开详细设置标签页");
+        _win.Toast(isEffect
+            ? $"已添加特效「{label}」：单击选中，双击打开详细设置"
+            : $"已添加「{label}」：单击文字可直接修改，双击在中间打开详细设置标签页");
     }
 
     private void AfterStructureChange()
@@ -673,5 +736,38 @@ public partial class EditorView
         if (_blockId == id)
             _blockId = blocks.Count == 0 ? "" : J.S(blocks[Math.Min(idx, blocks.Count - 1)] as JsonObject, "id");
         AfterStructureChange();
+    }
+
+    /// <summary>选中组件后按 Delete 键删除（正在输入文字 / 代码时不触发）。</summary>
+    private void OnRootPreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Delete) return;
+        if (IsTypingTarget(Keyboard.FocusedElement as DependencyObject)) return;
+        if (string.IsNullOrEmpty(_blockId) || BlockById(_blockId) == null) return;
+        DeleteBlock(_blockId);
+        e.Handled = true;
+    }
+
+    private static bool IsTypingTarget(DependencyObject d)
+    {
+        var cur = d;
+        while (cur != null)
+        {
+            if (cur is TextBoxBase || cur is ComboBox || cur is CodeEditor) return true;
+            var fullName = cur.GetType().FullName ?? "";
+            if (fullName.StartsWith("ICSharpCode.AvalonEdit", StringComparison.Ordinal)) return true;
+            DependencyObject parent = null;
+            try { parent = VisualTreeHelper.GetParent(cur); } catch { }
+            if (parent == null && cur is FrameworkElement fe)
+            {
+                try { parent = fe.Parent; } catch { }
+            }
+            if (parent == null)
+            {
+                try { parent = LogicalTreeHelper.GetParent(cur); } catch { }
+            }
+            cur = parent;
+        }
+        return false;
     }
 }

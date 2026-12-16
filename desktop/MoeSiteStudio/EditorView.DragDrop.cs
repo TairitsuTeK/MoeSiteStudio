@@ -40,7 +40,10 @@ public partial class EditorView
             data.SetData("pwb/type", type);
             // 同时放一份文本标记：拖到预览网页（WebView2 子窗口）时由编辑桥 JS 接收
             data.SetData(DataFormats.UnicodeText, "moesite-add:" + type);
+            // 拖拽结束后按钮可能补发一次 Click，用该标记避免重复添加
+            _suppressTileClick = true;
             try { DragDrop.DoDragDrop(src, data, DragDropEffects.Copy); } catch { }
+            Dispatcher.BeginInvoke(new Action(() => _suppressTileClick = false), System.Windows.Threading.DispatcherPriority.Input);
         }
         else if (_dragRow != null && _dragPayload is int from)
         {
@@ -59,14 +62,8 @@ public partial class EditorView
 
     private void OnRootPreviewMouseLeftButtonUp(object sender, MouseButtonEventArgs e)
     {
-        if (_dragTile != null && _dragPayload is string t)
-        {
-            _dragTile = null;
-            _dragPayload = null;
-            AddBlock(t, InsertIndexAfterSelection());
-            e.Handled = true;
-            return;
-        }
+        // 普通单击由组件库磁贴按钮自身的 Click 事件添加；这里只清理拖拽状态
+        _dragTile = null;
         _dragRow = null;
         _dragPayload = null;
     }

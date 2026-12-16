@@ -30,6 +30,8 @@ public static class Bridge
     'section.block[data-block-type="button"]:hover,section.block[data-block-type="button"].wb-selected{outline:none !important;}' +
     'section.block[data-block-type="button"]:hover .btn{outline:2px dashed rgba(61,187,217,.8);outline-offset:8px;}' +
     'section.block[data-block-type="button"].wb-selected .btn{outline:2px solid #1c98b8;outline-offset:9px;}' +
+    'section.block[data-block-type="effect"].effect-fixed{min-height:42px;display:flex;align-items:center;justify-content:center;}' +
+    'section.block[data-block-type="effect"].effect-fixed::before{content:"✨ 特效";font-size:12px;font-weight:700;color:rgba(61,187,217,.75);letter-spacing:.05em;}' +
     '[contenteditable="true"]{outline:2px solid #3dbbd9;outline-offset:5px;cursor:text;}' +
     'a{-webkit-user-drag:none;}' +
     '.wb-addghost{position:fixed;pointer-events:none;z-index:2147483002;background:linear-gradient(135deg,#35b7d8,#6b90f8);color:#fff;font:700 12px/1.2 "Microsoft YaHei UI","Segoe UI",sans-serif;padding:7px 13px;border-radius:999px;box-shadow:0 10px 28px rgba(20,40,60,.35);opacity:0;transform:translateY(6px) scale(.86);transition:opacity .16s ease,transform .18s cubic-bezier(.2,.8,.2,1);white-space:nowrap;}' +
@@ -60,6 +62,7 @@ public static class Bridge
     ['.image-caption', 'caption']
   ];
   var editing = null;
+  var selectedId = null;
 
   function sectionOf(el) {
     try { return el && el.closest ? el.closest('section.block[data-block-id]') : null; } catch (e) { return null; }
@@ -82,6 +85,7 @@ public static class Bridge
     send({ type: commit ? 'text' : 'text-cancel', id: cur.id, prop: cur.prop, value: commit ? val(cur.el) : '', done: true });
   }
   function highlight(id) {
+    selectedId = id || null;
     var olds = document.querySelectorAll('section.block.wb-selected');
     for (var i = 0; i < olds.length; i++) olds[i].classList.remove('wb-selected');
     if (!id) return;
@@ -174,7 +178,7 @@ public static class Bridge
       for (var i = 0; i < secs.length; i++) {
         if (secs[i].getAttribute('data-block-id') === added) {
           secs[i].classList.add('wb-added');
-          secs[i].classList.add('wb-selected');
+          highlight(added);
           try {
             var r = secs[i].getBoundingClientRect();
             if (r.bottom > window.innerHeight || r.top < 0) secs[i].scrollIntoView({ block: 'nearest', behavior: 'smooth' });
@@ -282,6 +286,17 @@ public static class Bridge
   }, true);
 
   document.addEventListener('keydown', function (ev) {
+    // 选中组件后按 Delete 键删除（正在内联编辑文字或输入框里时不触发）
+    if ((ev.key === 'Delete' || ev.key === 'Del') && !editing) {
+      var t = ev.target;
+      var tag = t && t.tagName ? t.tagName.toUpperCase() : '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) return;
+      if (!selectedId) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      send({ type: 'deleteblock', id: selectedId });
+      return;
+    }
     if (!editing) return;
     if (ev.key === 'Escape') {
       ev.preventDefault();

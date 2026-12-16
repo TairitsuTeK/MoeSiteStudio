@@ -21,11 +21,42 @@ public partial class EditorView
         new("links", "链接组", "一排链接按钮", "↗", "#4f46e5", "#e6e6ff"),
         new("gallery", "相册", "图片网格", "▦", "#0f766e", "#d7f4ee"),
         new("spacer", "间距", "竖直留白", "↕", "#64748b", "#e8eef4"),
+        new("colorblock", "纯色背景", "一整块纯色背景", "▇", "#0e8f8b", "#d9f5f2"),
         new("html", "自定义HTML", "任意 HTML / CSS / JS 片段", "</>", "#475569", "#e2e8f0"),
+    };
+
+    private record EffectMeta(string Id, string Label, string Hint, string Glyph, string Tone, string ToneBg);
+
+    /// <summary>效果库内置特效（点击 / 拖拽添加到页面，内部以 type=effect 的区块保存）。</summary>
+    private static readonly EffectMeta[] Effects =
+    {
+        new("typewriter", "打字机文字", "逐字打出的标题文字", "⌨", "#1c98b8", "#d8f3fa"),
+        new("gradienttext", "流光渐变文字", "彩色流动的渐变文字", "A", "#e0568c", "#ffe4ef"),
+        new("floatcard", "漂浮卡片", "上下漂浮的小卡片", "▢", "#7a5af5", "#ece6ff"),
+        new("petals", "飘落花瓣", "全屏飘落的花瓣雨", "❀", "#e0568c", "#ffe4ef"),
+        new("stars", "闪烁星光", "全屏闪烁的小星星", "✦", "#b06a1f", "#fdf0dd"),
+        new("cursor-glow", "鼠标光晕", "跟随鼠标的柔和光晕", "◉", "#0e8f8b", "#d9f5f2"),
+    };
+
+    private static EffectMeta EffectOf(string id)
+    {
+        foreach (var e in Effects) if (e.Id == id) return e;
+        return null;
+    }
+
+    private static string EffectLabelOf(string id) => EffectOf(id)?.Label ?? "打字机文字";
+
+    private static string DefaultEffectText(string id) => id switch
+    {
+        "gradienttext" => "✨ 闪闪发光的文字 ✨",
+        "floatcard" => "漂浮的小卡片",
+        "typewriter" => "欢迎来到我的小站 ✦",
+        _ => "",
     };
 
     private static BlockMeta MetaOf(string type)
     {
+        if (type == "effect") return new BlockMeta("effect", "特效", "页面动效", "✨", "#7a5af5", "#ece6ff");
         foreach (var m in Metas) if (m.Type == type) return m;
         return new BlockMeta(type ?? "?", type ?? "未知", "", "?", "#697386", "#eef2f6");
     }
@@ -33,6 +64,8 @@ public partial class EditorView
     private static bool IsKnownBlockType(string type)
     {
         if (string.IsNullOrEmpty(type)) return false;
+        if (type == "effect") return true;
+        if (type.StartsWith("effect:", StringComparison.Ordinal)) return EffectOf(type.Substring(7)) != null;
         foreach (var m in Metas) if (m.Type == type) return true;
         return false;
     }
@@ -104,6 +137,13 @@ public partial class EditorView
     private static JsonObject NewBlock(string type)
     {
         JsonObject props;
+        if (type != null && type.StartsWith("effect:", StringComparison.Ordinal))
+        {
+            var eff = EffectOf(type.Substring(7));
+            var eid = eff?.Id ?? "typewriter";
+            props = new JsonObject { ["effect"] = eid, ["text"] = DefaultEffectText(eid) };
+            return new JsonObject { ["id"] = NewBlockId(), ["type"] = "effect", ["props"] = props };
+        }
         switch (type)
         {
             case "heading":
@@ -144,6 +184,12 @@ public partial class EditorView
                 break;
             case "spacer":
                 props = new JsonObject { ["height"] = 48 };
+                break;
+            case "colorblock":
+                props = new JsonObject { ["color"] = "#a8e4f6", ["height"] = 140, ["radius"] = 18 };
+                break;
+            case "effect":
+                props = new JsonObject { ["effect"] = "typewriter", ["text"] = DefaultEffectText("typewriter") };
                 break;
             case "html":
                 props = new JsonObject { ["html"] = "<marquee>在这里写任意 HTML（双击组件，在顶部标签页里编辑）</marquee>" };
@@ -229,6 +275,13 @@ public partial class EditorView
                 return $"相册 · {CountLines(J.S(p, "items"))} 张图片";
             case "spacer":
                 return $"间距 · {J.I(p, "height", 48)}px";
+            case "colorblock":
+            {
+                var c = Pick("color");
+                return "纯色背景" + (c.Length > 0 ? " · " + OneLine(c, 20) : "");
+            }
+            case "effect":
+                return "特效：" + EffectLabelOf(J.S(p, "effect", "typewriter"));
             case "html":
             {
                 var ht = Pick("html");

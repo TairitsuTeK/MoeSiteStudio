@@ -61,6 +61,27 @@ public partial class EditorView
         Tab("间距", Ui.Field("空白高度", Ui.SliderRow(0, 400, J.I(p, "height", 48), "px", v => PatchProp("height", v)), "在相邻组件之间插入一段竖直留白")),
     };
 
+    private List<TabItem> TabsColorblock(JsonObject p) => new()
+    {
+        Tab("背景",
+            Ui.Field("背景颜色", ColorField(J.S(p, "color"), true, "#a8e4f6", hex => PatchProp("color", hex)), "留空 = 默认浅水色 #a8e4f6"),
+            Ui.Field("背景高度", Ui.SliderRow(20, 800, J.I(p, "height", 140), "px", v => PatchProp("height", v))),
+            Ui.Field("背景圆角", Ui.SliderRow(0, 64, J.I(p, "radius", 18), "px", v => PatchProp("radius", v)))),
+    };
+
+    private List<TabItem> TabsEffect(JsonObject p)
+    {
+        var opts = new List<(string, string)>();
+        foreach (var eff in Effects) opts.Add((eff.Id, eff.Label));
+        return new()
+        {
+            Tab("效果",
+                Ui.Field("特效类型", Ui.Combo(J.S(p, "effect", "typewriter"), opts.ToArray(), v => PatchProp("effect", v))),
+                Ui.Field("文字内容（文字类特效使用）", TxtField(J.S(p, "text"), t => PatchProp("text", t), true, 64),
+                    "打字机文字 / 流光渐变文字 / 漂浮卡片会显示这里的文字；飘落花瓣 / 闪烁星光 / 鼠标光晕会忽略此项")),
+        };
+    }
+
     private static CodeEditor.CodeLang CodeLangOf(string language)
     {
         var l = (language ?? "").Trim().ToLowerInvariant();

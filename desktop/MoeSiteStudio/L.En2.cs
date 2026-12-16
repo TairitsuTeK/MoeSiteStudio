@@ -73,5 +73,22 @@ public static partial class L
         d["每行一张：图片地址 | 说明（说明可省略）"] = "One per line: Image Path | Caption (caption optional)";
         d["例如：assets/sakura-painting.svg | 我的画；图片地址可以是 assets/ 下的图片或 https:// 图片地址"] = "e.g. assets/art.svg | My Art; image paths can be in assets/ or https:// URLs.";
         d["在相邻组件之间插入一段竖直留白"] = "Insert vertical space between neighboring blocks";
+
+        // 按钮 JS 逻辑 / 纯色背景 / 效果库
+        d["点击时执行的 JS 逻辑（可选）"] = "JavaScript on Click (optional)";
+        d["例如：alert('你好！')；留空则只做普通链接跳转（详细设置 → JS 逻辑 提供代码高亮编辑器）"] = "e.g. alert('Hello!'); leave empty for a normal link (Details → JS Logic has a highlighted code editor)";
+        d["JS 逻辑"] = "JS Logic";
+        d["点击按钮时执行的 JavaScript（可选）"] = "JavaScript to Run on Click (optional)";
+        d["例如：alert('你好！') 或 document.body.classList.toggle('party')；留空则只做普通链接跳转。当跳转地址为 # 或为空时会自动阻止页面跳回顶部。支持语法高亮与代码补全（Ctrl+空格）、Ctrl+F 查找"] =
+            "e.g. alert('Hello!') or document.body.classList.toggle('party'); leave empty for a plain link. When the link is # or empty, page jump is prevented automatically. Supports highlighting, completion (Ctrl+Space) and Ctrl+F.";
+        d["背景"] = "Background";
+        d["背景颜色"] = "Background Color"; d["留空 = 默认浅水色 #a8e4f6"] = "Empty = default aqua #a8e4f6";
+        d["背景高度"] = "Background Height"; d["背景圆角"] = "Background Corner Radius";
+        d["效果"] = "Effect"; d["特效类型"] = "Effect Type";
+        d["文字内容（文字类特效使用）"] = "Text (for text effects)";
+        d["打字机文字 / 流光渐变文字 / 漂浮卡片会显示这里的文字；飘落花瓣 / 闪烁星光 / 鼠标光晕会忽略此项"] =
+            "Shown by Typewriter / Gradient Text / Floating Card; ignored by Falling Petals / Twinkling Stars / Cursor Glow.";
+        d["打字机 / 流光文字 / 漂浮卡片 会显示这里的文字；飘落花瓣 / 星光 / 鼠标光晕忽略此项"] =
+            "Shown by Typewriter / Gradient Text / Floating Card; ignored by Falling Petals / Stars / Cursor Glow.";
     }
 }

@@ -293,6 +293,15 @@ public partial class EditorView
             Diag.Log($"preview freeblock: {id} x={fx} y={fy}");
             if (!string.IsNullOrEmpty(id)) ApplyPreviewFreeMove(id, fx, fy);
         }
+        else if (type == "deleteblock")
+        {
+            // 在预览中选中组件后按 Delete 键：由编辑桥通知宿主删除
+            if (!string.IsNullOrEmpty(id) && BlockById(id) != null)
+            {
+                Diag.Log("preview deleteblock: " + id);
+                DeleteBlock(id);
+            }
+        }
         else if (type == "text" || type == "text-cancel")
         {
             var block = BlockById(id);

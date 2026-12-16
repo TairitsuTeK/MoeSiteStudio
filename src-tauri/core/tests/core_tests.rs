@@ -883,6 +883,64 @@ fn render_supports_card_corner_radius() {
 }
 
 #[test]
+fn render_supports_colorblock_effect_and_button_js() {
+    let (mut project, _) = templates::instantiate("blank", "demo").unwrap();
+    let page = &mut project.pages[0];
+    page.blocks.clear();
+    page.blocks.push(Block {
+        id: "blk_color".into(),
+        block_type: "colorblock".into(),
+        props: serde_json::json!({ "color": "#ffd6e7", "height": 180, "radius": 12 }),
+    });
+    page.blocks.push(Block {
+        id: "blk_fx1".into(),
+        block_type: "effect".into(),
+        props: serde_json::json!({ "effect": "typewriter", "text": "你好呀 <Moe>" }),
+    });
+    page.blocks.push(Block {
+        id: "blk_fx2".into(),
+        block_type: "effect".into(),
+        props: serde_json::json!({ "effect": "petals" }),
+    });
+    page.blocks.push(Block {
+        id: "blk_btn_js".into(),
+        block_type: "button".into(),
+        props: serde_json::json!({ "label": "点我", "href": "#", "js": "alert('hi & bye');" }),
+    });
+    page.blocks.push(Block {
+        id: "blk_btn_link".into(),
+        block_type: "button".into(),
+        props: serde_json::json!({ "label": "下载", "href": "https://example.com", "js": "console.log(1)" }),
+    });
+
+    let report = validate::validate(&project);
+    assert!(report.errors.is_empty(), "{:?}", report.errors);
+
+    let html = render::render_page_html(&project, &project.pages[0]);
+    assert!(html.contains(
+        "<div class=\"solid-colorbox\" style=\"background:#ffd6e7;min-height:180px;border-radius:12px;\"></div>"
+    ));
+    assert!(html.contains("class=\"fx-typewriter\" data-fx-effect=\"typewriter\""));
+    assert!(html.contains("你好呀 &lt;Moe&gt;"));
+    assert!(html.contains("class=\"fx-preset fx-preset-petals\" data-fx-effect=\"petals\""));
+    // 无真实跳转的按钮：JS 写在 onclick 中并阻止默认跳转
+    assert!(html.contains("onclick=\"alert(&#39;hi &amp; bye&#39;);\n;return false;\""));
+    // 有真实跳转目标的按钮：JS 只绑定点击事件，不阻止跳转
+    assert!(html.contains("href=\"https://example.com\" onclick=\"console.log(1)\""));
+
+    // 未知特效类型给出提示，但不会报错
+    let mut warn_project = project.clone();
+    warn_project.pages[0].blocks.push(Block {
+        id: "blk_fx_bad".into(),
+        block_type: "effect".into(),
+        props: serde_json::json!({ "effect": "unknown-kind" }),
+    });
+    let r2 = validate::validate(&warn_project);
+    assert!(r2.errors.is_empty());
+    assert!(r2.warnings.iter().any(|w| w.message.contains("未知的特效类型")));
+}
+
+#[test]
 fn render_supports_free_position_and_button_direct_style() {
     let (mut project, _) = templates::instantiate("blank", "demo").unwrap();
     let page = &mut project.pages[0];

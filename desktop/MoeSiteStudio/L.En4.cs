@@ -38,6 +38,12 @@ public static partial class L
         d["打开项目"] = "Open Project";
         d["当前项目还有未保存的修改，要先保存再返回首页吗？\n\n是：保存并返回　否：不保存返回　取消：留在编辑器"] =
             "This project has unsaved changes. Save before returning to Home?\n\nYes: save & return   No: discard & return   Cancel: stay in editor";
+        d["还有未保存的修改"] = "Unsaved Changes";
+        d["当前项目还有未保存的修改，退出前要保存吗？"] = "This project has unsaved changes. Save before exiting?";
+        d["当前项目还有未保存的修改，要先保存再返回首页吗？"] = "This project has unsaved changes. Save before returning home?";
+        d["保存并退出"] = "Save & Exit"; d["直接退出"] = "Exit Without Saving"; d["继续编辑"] = "Keep Editing";
+        d["保存并返回"] = "Save & Go Back"; d["不保存返回"] = "Go Back Without Saving";
+        d["保存后可以随时继续编辑；不保存将丢失这次修改。"] = "You can continue editing after saving; discarding will lose these changes.";
 
         // 新建项目 / 导出对话框
         d["新建项目"] = "New Project"; d["项目名称"] = "Project Name"; d["保存位置"] = "Save Location";

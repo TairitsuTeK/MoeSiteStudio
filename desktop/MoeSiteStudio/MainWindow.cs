@@ -15,6 +15,8 @@ public partial class MainWindow : Window
     private readonly TextBlock _toastText;
     private readonly DispatcherTimer _toastTimer;
     private TextBlock _maxGlyph;
+    private bool _allowClose;
+    private bool _closePromptOpen;
 
     public static string RecentFile => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MoeSiteStudio", "recent.json");

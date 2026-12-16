@@ -66,7 +66,18 @@ public static partial class L
 
         d["标题"] = "Heading"; d["段落"] = "Paragraph"; d["图片"] = "Image"; d["按钮"] = "Button"; d["卡片"] = "Card";
         d["分隔线"] = "Divider"; d["列表"] = "List"; d["引用"] = "Quote"; d["代码块"] = "Code Block";
-        d["视频"] = "Video"; d["链接组"] = "Links"; d["相册"] = "Gallery"; d["间距"] = "Spacer"; d["自定义HTML"] = "Custom HTML";
+        d["视频"] = "Video"; d["链接组"] = "Links"; d["相册"] = "Gallery"; d["间距"] = "Spacer"; d["纯色背景"] = "Solid Background"; d["自定义HTML"] = "Custom HTML";
+        d["特效"] = "Effect"; d["页面特效"] = "Page effect"; d["一整块纯色背景"] = "A solid color block";
+        d["✨ 效果库"] = "✨ Effect Library"; d["🧩 组件库"] = "🧩 Block Library";
+        d["单击添加特效 · 拖拽到结构或页面"] = "Click to add an effect · Drag to structure or page";
+        d["左键切换页面 · 右键重命名 / 删除"] = "Click to switch page · Right-click to rename / delete";
+        d["✎ 重命名页面"] = "✎ Rename Page"; d["🗑 删除页面"] = "🗑 Delete Page";
+        d["打字机文字"] = "Typewriter Text"; d["逐字打出的标题文字"] = "A title typed out character by character";
+        d["流光渐变文字"] = "Flowing Gradient Text"; d["彩色流动的渐变文字"] = "Colorful animated gradient text";
+        d["漂浮卡片"] = "Floating Card"; d["上下漂浮的小卡片"] = "A little card floating up and down";
+        d["飘落花瓣"] = "Falling Petals"; d["全屏飘落的花瓣雨"] = "Full-screen falling petals";
+        d["闪烁星光"] = "Twinkling Stars"; d["全屏闪烁的小星星"] = "Full-screen twinkling stars";
+        d["鼠标光晕"] = "Cursor Glow"; d["跟随鼠标的柔和光晕"] = "A soft glow following the cursor";
         d["大标题 / 小标题"] = "Large / small heading"; d["一段文字"] = "A paragraph of text";
         d["展示一张图片"] = "Show an image"; d["带链接的按钮"] = "A button with a link";
         d["图文卡片"] = "Image + text card"; d["让内容分分区"] = "Split content into sections";

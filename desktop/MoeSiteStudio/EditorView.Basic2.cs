@@ -62,6 +62,8 @@ public partial class EditorView
                 AddBasicTextStyle(p);
                 _basicHost.Children.Add(Ui.Field("按钮宽度（0 = 随文字自适应）", Ui.SliderRow(0, 600, J.I(p, "btnWidth", 0), "px", v => PatchProp("btnWidth", v))));
                 _basicHost.Children.Add(Ui.Field("按钮高度（0 = 随内容自适应）", Ui.SliderRow(0, 200, J.I(p, "btnHeight", 0), "px", v => PatchProp("btnHeight", v))));
+                _basicHost.Children.Add(Ui.Field("点击时执行的 JS 逻辑（可选）", TxtField(J.S(p, "js"), t => PatchProp("js", t), true, 64),
+                    "例如：alert('你好！')；留空则只做普通链接跳转（详细设置 → JS 逻辑 提供代码高亮编辑器）"));
                 AddBasicAlign(p, "left");
                 break;
             case "card":
@@ -115,6 +117,19 @@ public partial class EditorView
                 _basicHost!.Children.Add(Ui.Field("空白高度", Ui.SliderRow(0, 400, J.I(p, "height", 48), "px", v => PatchProp("height", v))));
                 AddBasicAlign(p, "left");
                 break;
+            case "colorblock":
+                _basicHost!.Children.Add(Ui.Field("背景颜色", ColorField(J.S(p, "color"), true, "#a8e4f6", hex => PatchProp("color", hex)), "留空 = 默认浅水色 #a8e4f6"));
+                _basicHost.Children.Add(Ui.Field("背景高度", Ui.SliderRow(20, 800, J.I(p, "height", 140), "px", v => PatchProp("height", v))));
+                _basicHost.Children.Add(Ui.Field("背景圆角", Ui.SliderRow(0, 64, J.I(p, "radius", 18), "px", v => PatchProp("radius", v))));
+                break;
+            case "effect":
+            {
+                var fxOpts = new List<(string, string)>();
+                foreach (var eff in Effects) fxOpts.Add((eff.Id, eff.Label));
+                _basicHost!.Children.Add(Ui.Field("特效类型", Ui.Combo(J.S(p, "effect", "typewriter"), fxOpts.ToArray(), v => PatchProp("effect", v))));
+                AddBasicText("文字内容（文字类特效使用）", "text", p, true, 64, "打字机 / 流光文字 / 漂浮卡片 会显示这里的文字；飘落花瓣 / 星光 / 鼠标光晕忽略此项");
+                break;
+            }
             case "html":
                 var htmlHint = Ui.Text("HTML 源码（支持代码补全 / 语法高亮）请在详细设置标签页的代码编辑器中修改（点击右上角「详细设置 ↗」）。", 11.5, Ui.BrMuted, wrap: true);
                 htmlHint.Margin = new Thickness(0, 2, 0, 8);

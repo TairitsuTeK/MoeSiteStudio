@@ -506,6 +506,8 @@ pub fn render_block(block: &Block, project: &Project) -> String {
         "links" => render_links_inner(block, project),
         "gallery" => render_gallery_inner(block),
         "spacer" => render_spacer_inner(block),
+        "colorblock" => render_colorblock_inner(block),
+        "effect" => render_effect_inner(block),
         "html" => ("block-html reveal".to_string(), block.prop_str_or("html", "")),
         other => {
             return format!("<!-- 未知区块类型：{} -->", html_escape(other));
@@ -789,6 +791,18 @@ fn render_button_inner(block: &Block, project: &Project) -> (String, String) {
     } else {
         ""
     };
+    // 按钮 JS 逻辑：写在 onclick 里；当没有真实跳转目标（href 为 #）时自动阻止跳回顶部
+    let js = block.prop_str_or("js", "");
+    let js = js.trim();
+    let onclick_attr = if js.is_empty() {
+        String::new()
+    } else {
+        let mut code = js.to_string();
+        if href == "#" {
+            code.push_str("\n;return false;");
+        }
+        format!(" onclick=\"{}\"", html_escape(&code))
+    };
     let anchor_css = button_style(block);
     let anchor_style = if anchor_css.is_empty() {
         String::new()
@@ -798,7 +812,7 @@ fn render_button_inner(block: &Block, project: &Project) -> (String, String) {
     (
         format!("block-button {align} reveal"),
         format!(
-            "<a class=\"btn btn-{style}\" href=\"{}\"{target}{anchor_style}><span class=\"btn-label\">{}</span><span class=\"btn-arrow\" aria-hidden=\"true\">→</span></a>",
+            "<a class=\"btn btn-{style}\" href=\"{}\"{target}{onclick_attr}{anchor_style}><span class=\"btn-label\">{}</span><span class=\"btn-arrow\" aria-hidden=\"true\">→</span></a>",
             html_escape(&href),
             html_escape(label.trim())
         ),
@@ -1081,6 +1095,72 @@ fn render_spacer_inner(block: &Block) -> (String, String) {
         "block-spacer reveal".to_string(),
         format!("<div class=\"spacer\" aria-hidden=\"true\" style=\"height:{height}px\"></div>"),
     )
+}
+
+/// 纯色背景区块：渲染一整块可调颜色 / 高度 / 圆角的色块。
+fn render_colorblock_inner(block: &Block) -> (String, String) {
+    let color = inline_color(&block.prop_str_or("color", "")).unwrap_or_else(|| "#a8e4f6".to_string());
+    let height = prop_int(block, "height").unwrap_or(140).clamp(20, 1200);
+    let radius = prop_int(block, "radius").unwrap_or(18).clamp(0, 64);
+    (
+        "block-colorblock reveal".to_string(),
+        format!(
+            "<div class=\"solid-colorbox\" style=\"background:{color};min-height:{height}px;border-radius:{radius}px;\"></div>"
+        ),
+    )
+}
+
+/// 效果库区块：内置特效（打字机 / 流光文字 / 漂浮卡片 / 花瓣 / 星光 / 鼠标光晕）。
+fn render_effect_inner(block: &Block) -> (String, String) {
+    let raw = block.prop_str_or("effect", "typewriter");
+    let kind = raw.trim();
+    let kind = if EFFECT_TYPES.contains(&kind) {
+        kind
+    } else {
+        "typewriter"
+    };
+    let text_raw = block.prop_str_or("text", "");
+    let text_default = match kind {
+        "gradienttext" => "✨ 闪闪发光的文字 ✨",
+        "floatcard" => "漂浮的小卡片",
+        _ => "欢迎来到我的小站 ✦",
+    };
+    let text = if text_raw.trim().is_empty() {
+        text_default
+    } else {
+        text_raw.trim()
+    };
+    let text_html = html_escape(text);
+    match kind {
+        "gradienttext" => (
+            "block-effect effect-gradienttext reveal".to_string(),
+            format!("<div class=\"fx-gradient-text\" data-fx-effect=\"gradienttext\">{text_html}</div>"),
+        ),
+        "floatcard" => (
+            "block-effect effect-floatcard reveal".to_string(),
+            format!(
+                "<div class=\"fx-float-card\" data-fx-effect=\"floatcard\"><span class=\"fx-float-icon\" aria-hidden=\"true\">✦</span><span class=\"fx-float-text\">{text_html}</span></div>"
+            ),
+        ),
+        "petals" => (
+            "block-effect effect-fixed effect-petals reveal".to_string(),
+            "<div class=\"fx-preset fx-preset-petals\" data-fx-effect=\"petals\" aria-hidden=\"true\"></div>".to_string(),
+        ),
+        "stars" => (
+            "block-effect effect-fixed effect-stars reveal".to_string(),
+            "<div class=\"fx-preset fx-preset-stars\" data-fx-effect=\"stars\" aria-hidden=\"true\"></div>".to_string(),
+        ),
+        "cursor-glow" => (
+            "block-effect effect-fixed effect-cursor-glow reveal".to_string(),
+            "<div class=\"fx-cursor-glow\" data-fx-effect=\"cursor-glow\" aria-hidden=\"true\"></div>".to_string(),
+        ),
+        _ => (
+            "block-effect effect-typewriter reveal".to_string(),
+            format!(
+                "<div class=\"fx-typewriter\" data-fx-effect=\"typewriter\"><span class=\"fx-type-text\">{text_html}</span></div>"
+            ),
+        ),
+    }
 }
 
 // ---------------------------------------------------------------------------

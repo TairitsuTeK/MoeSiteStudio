@@ -23,13 +23,9 @@
     reduceMotion = false;
   }
 
-  /* ---------- 装饰层：飘落花瓣 / 闪烁星光 ---------- */
-  function buildFx() {
-    var layer = document.getElementById('fx-layer');
+  /* ---------- 粒子填充：飘落花瓣 / 闪烁星光 ---------- */
+  function fillParticles(layer, mode) {
     if (!layer) return;
-    var mode = layer.getAttribute('data-fx') || 'none';
-    if (mode === 'none' || reduceMotion) return;
-
     var count = mode === 'stars' ? 26 : 14;
     var frag = document.createDocumentFragment();
     for (var i = 0; i < count; i++) {
@@ -53,6 +49,58 @@
       frag.appendChild(el);
     }
     layer.appendChild(frag);
+  }
+
+  /* ---------- 站点装饰层：飘落花瓣 / 闪烁星光 ---------- */
+  function buildFx() {
+    var layer = document.getElementById('fx-layer');
+    if (!layer) return;
+    var mode = layer.getAttribute('data-fx') || 'none';
+    if (mode === 'none' || reduceMotion) return;
+    fillParticles(layer, mode);
+  }
+
+  /* ---------- 效果库区块特效 ---------- */
+  function setupEffects() {
+    var els = document.querySelectorAll('[data-fx-effect]');
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      var kind = el.getAttribute('data-fx-effect');
+      if (kind === 'typewriter') {
+        var textEl = el.querySelector('.fx-type-text');
+        if (!textEl) continue;
+        var s = textEl.textContent || '';
+        var units = 0;
+        for (var c = 0; c < s.length; c++) {
+          units += s.charCodeAt(c) > 255 ? 2 : 1;
+        }
+        textEl.style.setProperty('--fx-units', String(Math.max(1, units)));
+        el.classList.add('is-typing');
+      } else if (kind === 'petals' || kind === 'stars') {
+        if (!reduceMotion) fillParticles(el, kind);
+      } else if (kind === 'cursor-glow') {
+        if (reduceMotion) continue;
+        (function (glow) {
+          glow.classList.add('is-on');
+          var raf = 0;
+          var tx = 0;
+          var ty = 0;
+          document.addEventListener(
+            'pointermove',
+            function (ev) {
+              tx = ev.clientX;
+              ty = ev.clientY;
+              if (raf) return;
+              raf = window.requestAnimationFrame(function () {
+                raf = 0;
+                glow.style.transform = 'translate3d(' + tx + 'px,' + ty + 'px,0)';
+              });
+            },
+            { passive: true }
+          );
+        })(el);
+      }
+    }
   }
 
   /* ---------- 区块入场动画 ---------- */
@@ -181,6 +229,7 @@
 
   safe(restoreScroll);
   safe(buildFx);
+  safe(setupEffects);
   safe(setupReveal);
   safe(trackScroll);
   safe(setupLinkGuard);

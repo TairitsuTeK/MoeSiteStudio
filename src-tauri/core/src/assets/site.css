@@ -959,6 +959,132 @@ body:not(.fx-none) .align-center h1.heading::after {
   width: 100%;
 }
 
+/* —— 纯色背景区块 —— */
+.block-colorblock {
+  margin: 0;
+}
+.solid-colorbox {
+  width: 100%;
+  display: block;
+}
+
+/* —— 效果库区块 —— */
+.block-effect {
+  margin: 0;
+}
+
+.fx-typewriter {
+  text-align: center;
+  font-weight: 800;
+  color: var(--text);
+  font-size: clamp(1.5rem, 3vw, 2.2rem);
+  line-height: 1.45;
+  letter-spacing: 0.02em;
+  min-height: 1.5em;
+}
+.fx-typewriter .fx-type-text {
+  display: inline-block;
+  overflow: hidden;
+  white-space: nowrap;
+  vertical-align: bottom;
+}
+.fx-typewriter.is-typing .fx-type-text {
+  width: 0;
+  border-right: 3px solid var(--primary);
+  animation: fx-typing calc(var(--fx-units, 12) * 0.13s) steps(var(--fx-units, 12), end) forwards,
+    fx-caret 0.85s step-end infinite;
+}
+@keyframes fx-typing {
+  to {
+    width: calc(var(--fx-units, 12) * 1ch);
+  }
+}
+@keyframes fx-caret {
+  0%,
+  100% {
+    border-color: transparent;
+  }
+  50% {
+    border-color: var(--primary);
+  }
+}
+
+.fx-gradient-text {
+  display: block;
+  text-align: center;
+  font-weight: 900;
+  font-size: clamp(1.5rem, 3.2vw, 2.3rem);
+  line-height: 1.4;
+  background: linear-gradient(90deg, #ff6fa5, #8b7cff, #35b7d8, #ffb703, #ff6fa5);
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: fx-gradient-shift 5s linear infinite;
+}
+@keyframes fx-gradient-shift {
+  to {
+    background-position: 300% 0;
+  }
+}
+
+.fx-float-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: fit-content;
+  margin: 0 auto;
+  padding: 14px 24px;
+  border-radius: 18px;
+  background: rgba(var(--surface-rgb), 0.85);
+  border: 1px solid rgba(var(--primary-rgb), 0.3);
+  box-shadow: 0 14px 34px rgba(var(--primary-rgb), 0.18);
+  color: var(--text);
+  font-weight: 800;
+  font-size: 1.05rem;
+  animation: fx-floaty 3.6s ease-in-out infinite;
+}
+.fx-float-icon {
+  color: var(--primary);
+  font-size: 1.1rem;
+}
+@keyframes fx-floaty {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-9px);
+  }
+}
+
+.fx-preset {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+}
+.fx-cursor-glow {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 32px;
+  height: 32px;
+  margin: -16px 0 0 -16px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(var(--primary-rgb), 0.8) 0%, rgba(var(--accent-rgb), 0.35) 40%, transparent 70%);
+  pointer-events: none;
+  z-index: 4;
+  filter: blur(1px);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  will-change: transform;
+}
+.fx-cursor-glow.is-on {
+  opacity: 1;
+}
+
 /* —— 无障碍：用户偏好减少动效时关闭动画 —— */
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -980,5 +1106,18 @@ body:not(.fx-none) .align-center h1.heading::after {
   .image-figure img,
   .card-media img {
     transition: none;
+  }
+  .fx-typewriter.is-typing .fx-type-text {
+    width: auto;
+    border-right: none;
+    animation: none;
+  }
+  .fx-gradient-text,
+  .fx-float-card {
+    animation: none;
+  }
+  .fx-preset,
+  .fx-cursor-glow {
+    display: none;
   }
 }

@@ -23,6 +23,8 @@ public partial class EditorView
             "links" => TabsLinks(p),
             "gallery" => TabsGallery(p),
             "spacer" => TabsSpacer(p),
+            "colorblock" => TabsColorblock(p),
+            "effect" => TabsEffect(p),
             "html" => TabsHtml(p),
             _ => new List<TabItem>(),
         };
@@ -72,6 +74,9 @@ public partial class EditorView
         Tab("样式",
             Ui.Field("按钮风格", SegField(J.S(p, "style", "primary"), new[] { ("primary", "渐变主按钮"), ("soft", "柔和半透明"), ("ghost", "描边按钮") }, v => PatchProp("style", v))),
             Ui.Field("对齐方式", SegField(J.S(p, "align", "left"), AlignOptions(), v => PatchProp("align", v)))),
+        Tab("JS 逻辑",
+            Ui.Field("点击按钮时执行的 JavaScript（可选）", CodeField(J.S(p, "js"), CodeEditor.CodeLang.Js, t => PatchProp("js", t), 170),
+                "例如：alert('你好！') 或 document.body.classList.toggle('party')；留空则只做普通链接跳转。当跳转地址为 # 或为空时会自动阻止页面跳回顶部。支持语法高亮与代码补全（Ctrl+空格）、Ctrl+F 查找")),
     };
 
     private List<TabItem> TabsCard(JsonObject p) => new()

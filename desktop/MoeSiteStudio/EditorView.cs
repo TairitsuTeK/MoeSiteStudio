@@ -71,8 +71,13 @@ public partial class EditorView : Grid
     private DispatcherTimer _silentTimer;
     private Point _dragStartPoint;
     private object _dragPayload;
-    private Border _dragTile;
+    private FrameworkElement _dragTile;
     private Border _dragRow;
+    private bool _suppressTileClick;
+    private string _libraryTab = "components";
+    private Grid _libraryTabBar;
+    private StackPanel _libraryTilesHost;
+    private TextBlock _libraryHint;
 
     public bool IsDirty => _dirty;
 
@@ -106,6 +111,7 @@ public partial class EditorView : Grid
         Children.Add(body);
         PreviewMouseMove += OnRootPreviewMouseMove;
         PreviewMouseLeftButtonUp += OnRootPreviewMouseLeftButtonUp;
+        PreviewKeyDown += OnRootPreviewKeyDown;
         AllowDrop = true;
         DragOver += OnRootDragOver;
         Drop += OnRootDrop;
