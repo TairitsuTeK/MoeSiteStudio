@@ -24,11 +24,18 @@ public static class Program
         Prefs.Apply();
         var app = new Application { ShutdownMode = ShutdownMode.OnMainWindowClose };
         app.Resources.MergedDictionaries.Add(Ui.BuildStyles());
+        // 防止同一个界面异常在布局循环里反复触发、弹出一堆警告窗口
+        string lastErrKey = "";
+        int errRepeat = 0;
         app.DispatcherUnhandledException += (s, e) =>
         {
             Diag.Log("dispatcher exception: " + e.Exception);
-            MessageBox.Show(e.Exception.Message, "萌站工坊", MessageBoxButton.OK, MessageBoxImage.Error);
             e.Handled = true;
+            var key = e.Exception.GetType().Name + "|" + e.Exception.Message;
+            if (key == lastErrKey) errRepeat++;
+            else { lastErrKey = key; errRepeat = 1; }
+            if (errRepeat <= 2)
+                MessageBox.Show(e.Exception.Message, L.T("萌站工坊"), MessageBoxButton.OK, MessageBoxImage.Error);
         };
         var win = new MainWindow();
 

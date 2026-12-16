@@ -338,7 +338,7 @@ public sealed class CodeEditor : Grid
   <RuleSet>
     <Span color=""Comment"" multiline=""true"" begin=""/\*"" end=""\*/"" />
     <Rule color=""Property"">[a-zA-Z-]+(?=\s*:)</Rule>
-    <Rule color=""Value"">#[0-9a-fA-F]{3,8}</Rule>
+    <Rule color=""Value"">[#][0-9a-fA-F]{3,8}</Rule>
     <Rule color=""Value"">\b\d+(\.\d+)?(px|rem|em|%|s|ms|vh|vw|deg)?\b</Rule>
   </RuleSet>
 </SyntaxDefinition>";

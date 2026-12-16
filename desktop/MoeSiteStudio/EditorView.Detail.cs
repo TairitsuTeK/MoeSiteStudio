@@ -39,23 +39,16 @@ public partial class EditorView
             var idx = i;
             var active = i == _detailTabIndex;
             var rawHeader = _detailTabItems[i].Header?.ToString() ?? "";
-            var tb = new TextBlock
+            var pill = Ui.Btn(rawHeader, false, () => RenderDetailTabs(idx), small: true);
+            pill.Margin = new Thickness(0, 0, 6, 6);
+            pill.Padding = new Thickness(12, 6, 12, 6);
+            if (active)
             {
-                Text = L.T(rawHeader), FontSize = 12.5 * Ui.FontScale,
-                FontWeight = active ? FontWeights.Bold : FontWeights.SemiBold,
-                Foreground = active ? Ui.BrPrimaryStrong : Ui.BrText, VerticalAlignment = VerticalAlignment.Center,
-            };
-            var pill = new Border
-            {
-                Child = tb, Padding = new Thickness(12, 6, 12, 6), Margin = new Thickness(0, 0, 6, 6), CornerRadius = new CornerRadius(9),
-                Cursor = System.Windows.Input.Cursors.Hand,
-                Background = active ? Ui.BrPrimarySoft : Brushes.Transparent,
-                BorderBrush = active ? Ui.BrPrimary : Brushes.Transparent, BorderThickness = new Thickness(1),
-            };
-            pill.MouseLeftButtonDown += (s, e) => { e.Handled = true; RenderDetailTabs(idx); };
-            pill.MouseEnter += (s, e) => { if (!active) pill.Background = Ui.BrHover; };
-            pill.MouseLeave += (s, e) => { if (!active) pill.Background = Brushes.Transparent; };
-            Ui.AddHoverScale(pill, 1.04, 120);
+                pill.Background = Ui.BrPrimarySoft;
+                pill.BorderBrush = Ui.BrPrimary;
+                pill.Foreground = Ui.BrPrimaryStrong;
+                pill.FontWeight = FontWeights.Bold;
+            }
             _detailTabBar.Children.Add(pill);
         }
         _detailTabContent.Content = _detailTabItems[_detailTabIndex].Content;
